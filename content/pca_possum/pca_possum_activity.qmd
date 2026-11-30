@@ -55,9 +55,10 @@ install.packages("vegan")
 ::: callout-important
 ## How today works
 
--   Each Part shows the **code first**, then what it means.
--   **▶ Type this** — type it into the matching numbered section of your skeleton, then run it.
--   **💭 Think** lines are for talking over — nothing to write down.
+-   Each numbered section of your skeleton has an **EXAMPLE** in the comments, written with made-up names like `my_data`. Read it, then type the real version under **Your turn**.
+-   **▶ Type this**: the code you should end up with. Check yours against it if you get stuck.
+-   **▶ Already in your skeleton**: just run it and read the output.
+-   **💭 Think** lines are for talking over. Nothing to write down.
 :::
 
 ------------------------------------------------------------------------
@@ -88,14 +89,19 @@ possum_df <- read_csv("data/possum.csv") %>%
 
 # Part 2 · Map the seven sites
 
-**▶ Type this (section 2):**
+**▶ Already in your skeleton (section 2): just run it:**
 
 ``` r
+species_pal <- colorFactor(c("darkorange", "purple"),
+                           domain = sites$species)
+
 leaflet(sites) %>%
   addTiles() %>%
-  addCircleMarkers(lng = ~longitude, lat = ~latitude,
+  addCircleMarkers(~longitude, ~latitude,
+                   color = ~species_pal(species),
                    label = ~site_name,
-                   color = ~if_else(species == "caninus", "darkorange", "purple"))
+                   radius = 8, fillOpacity = 0.8) %>%
+  addLegend(pal = species_pal, values = ~species)
 ```
 
 -   Hover over each dot for its name. **Purple** = mountain brushtail (Victoria), **orange** = short-eared (north).
@@ -109,12 +115,12 @@ leaflet(sites) %>%
 
 ``` r
 possum_meas <- possum_df %>%
-  select(head_l, skull_w, total_l, tail_l,
-         foot_l, ear_l, eye, chest, belly)
+  select(head_l:belly)
 
 round(cor(possum_meas), 2)
 ```
 
+-   `head_l:belly` means "every column from `head_l` to `belly`": the nine measurements, in order.
 -   Only **measurements** go in — no site, no species, no sex.
 -   Two families of correlation:
     -   **size** — head, skull, total length, chest, belly all go up together
@@ -168,13 +174,14 @@ All the same sign → a **"total"** axis, just like Pokémon PC1. Here a **big**
 **▶ Type this (section 6):**
 
 ``` r
-possum_scores <- possum_df %>%
-  mutate(PC1 = possum_pca$x[, 1],
-         PC2 = possum_pca$x[, 2])
+possum_scores_df <- bind_cols(possum_df, as_tibble(possum_pca$x))
 
-ggplot(possum_scores, aes(x = PC1, y = PC2, color = species)) +
-  geom_point()
+ggplot(possum_scores_df, aes(x = PC1, y = PC2, colour = species)) +
+  geom_point(size = 2) +
+  coord_equal()
 ```
+
+-   `bind_cols()` glues the scores (`PC1` to `PC9`) onto the possum table, so every possum keeps its site, sex and species next to its scores.
 
 -   **Up–down (PC2, shape):** two clouds with a **gap** between them.
 -   **Left–right (PC1, size):** both species spread across the **whole** width.
@@ -189,21 +196,19 @@ ggplot(possum_scores, aes(x = PC1, y = PC2, color = species)) +
 **▶ Type this (section 7):**
 
 ``` r
-possum_scores %>%
+possum_scores_df %>%
   group_by(species) %>%
   summarize(n = n(),
             mean_PC1 = mean(PC1),
             min_PC2 = min(PC2),
-            max_PC2 = max(PC2))
-
-possum_df %>%
-  group_by(species) %>%
-  summarize(ear_l = mean(ear_l),
+            max_PC2 = max(PC2),
+            ear_l = mean(ear_l),
             foot_l = mean(foot_l),
             tail_l = mean(tail_l),
             total_l = mean(total_l))
 ```
 
+-   One table, two checks: the **scores** (PC1, PC2) and the **raw measurements** (ears, feet, tail, length).
 -   Highest short-eared possum on PC2: **−0.12**. Lowest mountain brushtail: **+0.17**. **No overlap.**
 -   In the raw data, the **short-eared** possum really does have shorter ears: **44.9 vs 52.5 mm**. Feet 7 mm shorter, tail 2 cm longer.
 -   Body length is almost **the same** (86.8 vs 87.6 cm) — which is why PC1 (size) cannot split them.
@@ -219,16 +224,21 @@ possum_df %>%
 
 # Part 8 · Hover to find the sites
 
-**▶ Type this (section 8):**
+**▶ `hover_plot` is already in your skeleton (section 8). Type the `ggplotly()` line under it:**
 
 ``` r
-hover_plot <- ggplot(possum_scores,
-                     aes(x = PC1, y = PC2, color = species,
+hover_plot <- ggplot(possum_scores_df,
+                     aes(x = PC1, y = PC2, colour = species,
                          text = paste(site_name, sex, "· animal", animal))) +
-  geom_point()
+  geom_point(size = 2) +
+  coord_equal()
+```
 
+``` r
 ggplotly(hover_plot, tooltip = "text")
 ```
+
+-   `text =` sets what shows up when you hover; `tooltip = "text"` tells `ggplotly()` to show only that.
 
 -   Hover along the **left** edge (biggest) and the **right** edge (smallest).
 -   Cambarville and Bellbird are both Victorian mountain brushtails — find them on PC1.
@@ -239,21 +249,21 @@ ggplotly(hover_plot, tooltip = "text")
 
 # Part 9 · The biplot
 
-**▶ The `arrows_df` block is already in your skeleton (section 9). Type the `ggplot()` under it:**
+**▶ Already in your skeleton (section 9): just run it:**
 
 ``` r
 arrows_df <- as_tibble(possum_pca$rotation[, 1:2], rownames = "measure") %>%
   mutate(PC1 = PC1 * 4,
          PC2 = PC2 * 4)
-```
 
-``` r
-ggplot(possum_scores, aes(x = PC1, y = PC2)) +
-  geom_point(aes(color = species), alpha = 0.5) +
+ggplot(possum_scores_df, aes(x = PC1, y = PC2)) +
+  geom_point(aes(colour = species), alpha = 0.5) +
   geom_segment(data = arrows_df,
                aes(x = 0, y = 0, xend = PC1, yend = PC2),
                arrow = arrow(length = unit(0.2, "cm"))) +
-  geom_text_repel(data = arrows_df, aes(label = measure), size = 3.2)
+  geom_text_repel(data = arrows_df,
+                  aes(x = PC1, y = PC2, label = measure), size = 3.2) +
+  coord_equal()
 ```
 
 -   **Every arrow points left** — every measurement grows towards big possums.
@@ -267,7 +277,7 @@ ggplot(possum_scores, aes(x = PC1, y = PC2)) +
 
 PCA **draws**; it does not **test**. PERMANOVA (**perm**utational **m**ultivariate **ANOVA**) asks: *are possums of the same species closer to each other, across all nine measurements, than chance would give?*
 
-**▶ Type this (section 10):**
+**▶ Type this (section 10). New function, so read the EXAMPLE in your skeleton first:**
 
 ``` r
 possum_dist <- dist(scale(possum_meas))
