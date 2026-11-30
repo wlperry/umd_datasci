@@ -1,0 +1,865 @@
+---
+title: "Lecture 30 — PCA III: Two Possums, and PERMANOVA"
+subtitle: "Can nine tape-measure numbers find a species nobody had named yet?"
+author: "Bill Perry"
+date: today
+
+# --- Fields the SITE reads for ordering / listings / homepage ---
+# order/week are auto-stamped from _schedule.yml by sync_order_from_schedule.R
+order: 30
+week: 15
+type: lecture             # lecture | activity | homework | assignment | common_code
+description: >
+  PCA on a real biological question. The 104 brushtail possums from the
+  one-factor ANOVA module were measured in 1995 as one species; in 2002 they
+  were split into two. Nine body measurements go into a PCA with no species
+  label: PC1 turns out to be overall size and does not separate them, PC2
+  is a long-ears-and-feet versus long-tail shape axis and separates them
+  with no overlap at all. Then PERMANOVA (vegan::adonis2) tests the
+  difference across all nine measurements at once, betadisper checks the
+  one assumption that matters, and the results are written up.
+categories: [pca, permanova, vegan, multivariate, prcomp, biplot, leaflet, possum]
+
+format:
+  revealjs:
+    output-ext: "slides.html"
+    theme: [default, ../../css/theme.scss, simple]
+    css: ../../css/main.css
+    slide-number: true
+    transition: fade
+    background-transition: none
+    scrollable: true
+    auto-stretch: false   # bare figures under a heading otherwise collapse to 0 height
+    smaller: true
+    width: 1280
+    height: 720
+    margin: 0.1
+    min-scale: 0.2
+    max-scale: 2.0
+    fig-format: png
+    fig-width: 5
+    fig-height: 3.8
+    code-overflow: wrap
+    highlight-style: github
+  docx: default
+  pptx:
+    reference-doc: ../../ms_templates/umd_slides.pptx
+    embed-resources: true
+    fig-width: 6.5
+    fig-height: 4
+    fig-dpi: 300
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+---
+
+```{r setup}
+#| echo: false
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+options(width = 65)   # printed R output wraps at 65 too
+is_html <- knitr::is_html_output()   # interactive plots only in HTML / slides
+```
+
+# Where We Left Off
+
+:::::: columns
+::: {.column width="55%"}
+- **Module 24 — possums:** one-factor ANOVA
+  - 104 possums, **7 sites**, one measurement at a time
+  - total length, then ears for homework
+  - ears split the **Victorian** sites from the **northern** ones
+- **Modules 27–28 — Pokémon:** PCA
+  - six stats → two axes
+  - **name the axis from the loadings, confirm from the extremes**
+  - colour by a group **after** the PCA, never put it in
+:::
+
+:::: {.column width="45%"}
+::: callout-note
+**✅ Today puts them together**
+
+- the **same possums**
+- **all nine** measurements at once
+- PCA to **see** the groups
+- then a new test, **PERMANOVA**, to ask if the groups really differ
+:::
+::::
+::::::
+
+# Goals for Today
+
+:::::: columns
+::: {.column width="58%"}
+- Meet the **two species** hiding in the possum data
+- **Map** where they were caught
+- Run a PCA on **nine body measurements**
+- Name **PC1** and **PC2** — and find which one splits the species
+- Check the PCA against the **raw measurements**
+- Test the difference with **PERMANOVA** (`adonis2()`)
+- Check its one assumption with **`betadisper()`**
+- **Write it up**
+:::
+
+:::: {.column width="42%"}
+**Tools today:**
+
+- `tidyverse`, `plotly`, `ggrepel`, `leaflet`
+- `vegan` — **install this**
+
+**Data:** 🔴 `possum.csv` + `possum_sites.csv`
+
+::: callout-important
+**⚠️ Install first**
+
+``` r
+install.packages("vegan")
+```
+:::
+::::
+::::::
+
+# 🧩 Chunk 1 of 5 · Two Possums
+
+**We will cover:** the animals, the 2002 species split, and where the seven sites are.
+
+# One Species in 1995 — Two by 2002
+
+:::::: columns
+::: {.column width="50%"}
+![](images/short_eared_possum_caninus.jpg){fig-alt="A grey brushtail possum with a cream chest and short rounded ears, sitting on a branch at night" width="95%"}
+
+**Short-eared possum** — *Trichosurus caninus*
+
+- NSW and Queensland — **sites 3–7**
+
+[Photo: Donald Hobern, Lamington NP, Qld · [CC BY 2.0](https://commons.wikimedia.org/wiki/File:Trichosurus_caninus.jpg)]{style="font-size: 0.6em;"}
+:::
+
+::: {.column width="50%"}
+![](images/mountain_brushtail_cunninghami.jpg){fig-alt="A museum mount of a pale brown possum with longer pointed ears and a bushy dark tail, climbing a branch" width="44%"}
+
+**Mountain brushtail possum** — *T. cunninghami*
+
+- Victoria — **sites 1–2**
+
+[Photo: Heath Warwick, museum specimen · [CC BY 4.0](https://commons.wikimedia.org/wiki/File:Trichosurus_cunninghami.jpg)]{style="font-size: 0.6em;"}
+:::
+::::::
+
+# The Backstory
+
+:::::: columns
+::: {.column width="58%"}
+- **1995:** Lindenmayer and colleagues measured possums at 7 sites
+  - all called *Trichosurus caninus* — **one species**
+  - this is our `possum.csv`
+- **2002:** the same group published the case for **two** species
+  - genetics + body shape
+  - the Victorian animals became *T. cunninghami*
+- Look at the **common name** of the northern one:
+  - **short**-eared possum 👂
+:::
+
+:::: {.column width="42%"}
+::: callout-important
+**✅ Today's question**
+
+If we give PCA **only** the nine body measurements — no site, no state, no species — does it find the split **on its own**?
+
+Lindenmayer et al. 1995 [doi:10.1071/ZO9950449](https://doi.org/10.1071/ZO9950449) · 2002 [doi:10.1071/ZO01047](https://doi.org/10.1071/ZO01047)
+:::
+::::
+::::::
+
+# Read the Data
+
+```{r read}
+library(tidyverse)
+library(plotly)
+library(ggrepel)
+library(leaflet)
+library(vegan)
+
+sites <- read_csv("data/possum_sites.csv")
+
+possum_df <- read_csv("data/possum.csv") %>%
+  left_join(sites, by = "site") %>%
+  drop_na(foot_l)
+```
+
+::: callout-note
+**🧠 Two things you have seen before**
+
+- `left_join()` (Module 19) adds each site's **name, state, species and coordinates** to every possum — no `case_when()` needed this time
+- `drop_na(foot_l)` drops the **one** possum with a missing foot. PCA cannot handle an `NA`
+:::
+
+# The Site Table
+
+```{r sites-table}
+sites %>% select(site, site_name, state, species, latitude)
+```
+
+- One row per site; `species` follows the **2002** split
+- `left_join()` copies these columns onto all **103** possums
+
+# Where Were They Caught?
+
+```{r leaflet-map}
+#| eval: !expr is_html
+#| fig-height: 4.6
+leaflet(sites) %>%
+  addTiles() %>%
+  addCircleMarkers(lng = ~longitude, lat = ~latitude,
+                   label = ~site_name,
+                   color = ~if_else(species == "caninus", "darkorange", "purple"))
+```
+
+```{r leaflet-static}
+#| echo: false
+#| eval: !expr '!is_html'
+#| fig-width: 4
+#| fig-height: 4
+aus <- map_data("world", region = "Australia")
+ggplot() +
+  geom_polygon(data = aus, aes(long, lat, group = group), fill = "grey92", color = "grey60") +
+  geom_point(data = sites, aes(longitude, latitude, color = species), size = 3) +
+  coord_quickmap(xlim = c(140, 155), ylim = c(-40, -22)) +
+  labs(x = NULL, y = NULL, caption = "In the HTML slides this map is a live leaflet map")
+```
+
+# And Where the Species Live
+
+:::::: columns
+::: {.column width="50%"}
+```{r range-map}
+#| echo: false
+#| fig-width: 5.2
+#| fig-height: 5.4
+gbif <- read_csv("data/possum_gbif.csv")
+aus  <- map_data("world", region = "Australia")
+
+range_map <- ggplot() +
+  geom_polygon(data = aus, aes(long, lat, group = group),
+               fill = "grey95", color = "grey60") +
+  geom_point(data = gbif, aes(longitude, latitude, color = species),
+             size = 0.6, alpha = 0.35) +
+  geom_point(data = sites, aes(longitude, latitude, fill = species),
+             shape = 21, size = 3.5, color = "black") +
+  geom_text_repel(data = sites, aes(longitude, latitude, label = site_name),
+                  size = 3, min.segment.length = 0, box.padding = 0.4) +
+  scale_color_manual(values = c(caninus = "darkorange", cunninghami = "purple")) +
+  scale_fill_manual(values = c(caninus = "darkorange", cunninghami = "purple")) +
+  coord_quickmap(xlim = c(141, 156), ylim = c(-39.5, -23)) +
+  labs(x = NULL, y = NULL, color = "GBIF records", fill = "Our 7 sites") +
+  theme_minimal(base_size = 10) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+
+range_map
+```
+:::
+
+:::: {.column width="50%"}
+- **Small dots** — ~3,000 sightings from **GBIF** (Module 20's database)
+  - **orange** = short-eared, **purple** = mountain brushtail
+- **Big dots** — our seven trapping sites
+- The two species **barely touch**
+  - Victoria + southern NSW → mountain brushtail
+  - northern NSW + Queensland → short-eared
+- Bellbird is **~650 km** from the nearest northern site
+
+::: callout-warning
+**⚠️ Geography is not evidence of a species**
+
+- Far-apart populations **can** be one species
+- We want the **bodies** to show it — measurements only, into the PCA
+:::
+::::
+::::::
+
+# 🧩 Chunk 2 of 5 · The PCA
+
+**We will cover:** nine measurements, the correlation table, and `prcomp()`.
+
+# Nine Measurements
+
+:::::: columns
+::: {.column width="58%"}
+```{r measurements}
+possum_meas <- possum_df %>%
+  select(head_l, skull_w, total_l, tail_l,
+         foot_l, ear_l, eye, chest, belly)
+```
+
+| Column | What it is | Units |
+|--------|------------|-------|
+| `head_l`, `skull_w` | head length, skull width | mm |
+| `total_l`, `tail_l` | body length, tail length | cm |
+| `foot_l`, `ear_l`, `eye` | foot, ear, eye | mm |
+| `chest`, `belly` | girths | cm |
+
+: {tbl-colwidths="[35,45,20]"}
+:::
+
+:::: {.column width="42%"}
+::: callout-important
+**✅ What is NOT in there**
+
+- no `site`, `state` or `species`
+- no `sex` or `age`
+
+Same rule as the Pokémon: build the axes from **measurements**, then colour by the group **afterwards**.
+:::
+
+- Units are **mixed** (mm and cm) → `scale. = TRUE` is a must
+::::
+::::::
+
+# Which Measurements Travel Together?
+
+```{r cor-table}
+#| R.options: !expr list(width = 100)
+round(cor(possum_meas), 2)
+```
+
+# Two Families of Correlation
+
+:::::: columns
+::: {.column width="58%"}
+- **Size family** — head, skull, total length, chest, belly
+  - `head_l`–`skull_w` **0.72**, `head_l`–`total_l` **0.69**
+  - big possums are big all over
+- **Ear-and-foot pair** — `foot_l`–`ear_l` **0.78**
+  - the strongest correlation in the table
+- **Ears vs tail** — `ear_l`–`tail_l` **−0.40**
+  - long ears tend to go with **short** tails
+:::
+
+:::: {.column width="42%"}
+::: callout-note
+**🧠 Prediction time**
+
+- Lots of correlation → PCA will squeeze this well
+- Two "families" → expect **two** big axes
+- 🔮 Which family will be PC1?
+:::
+::::
+::::::
+
+# Run the PCA
+
+```{r pca}
+possum_pca <- prcomp(possum_meas, center = TRUE, scale. = TRUE)
+
+summary(possum_pca)
+```
+
+# How Much Did We Keep?
+
+:::::: columns
+::: {.column width="58%"}
+- **PC1 = 43.8%** of all the variation
+- **PC2 = 22.0%**
+- Together **65.8%** — two-thirds of nine columns on one flat plot
+- PC3 drops to 9.9% — the first two do the heavy lifting
+:::
+
+:::: {.column width="42%"}
+::: callout-note
+**🧠 Compare with the Pokémon**
+
+| | PC1 | PC2 | Both |
+|--|--|--|--|
+| Pokémon (6) | 44.1% | 18.4% | 62.5% |
+| Possums (9) | 43.8% | 22.0% | 65.8% |
+
+: {tbl-colwidths="[34,22,22,22]"}
+
+Nine columns, and **more** kept.
+:::
+::::
+::::::
+
+# 🧩 Chunk 3 of 5 · Naming the Axes
+
+**We will cover:** the loadings, a sign surprise, and the plot that answers today's question.
+
+# The Loadings
+
+```{r loadings}
+round(possum_pca$rotation[, 1:2], 2)
+```
+
+# PC1: All the Same Sign — Again
+
+:::::: columns
+::: {.column width="55%"}
+- **Every PC1 loading is negative**
+  - biggest: `head_l` −0.44, `total_l` −0.42, `chest` −0.41
+  - all the same sign → a **"total"** axis
+- PC1 = **overall body size**
+- But the sign means:
+  - **big** possum → **negative** PC1
+  - **small** possum → **positive** PC1
+:::
+
+:::: {.column width="45%"}
+::: callout-warning
+**⚠️ The sign of a PC is arbitrary**
+
+- `prcomp()` picks a direction at random-ish
+- All −0.4 and all +0.4 describe the **same axis**, pointing the other way
+- Your laptop might even give you the **opposite** signs to the slide
+- Read **which loadings share a sign**, never whether the sign is + or −
+:::
+::::
+::::::
+
+# PC2: Mixed Signs — a Trade-off
+
+:::::: columns
+::: {.column width="55%"}
+| Measurement | PC2 loading | |
+|-------------|-------------|---|
+| `ear_l` | **+0.65** | ⬆️ |
+| `foot_l` | **+0.52** | ⬆️ |
+| `chest` | +0.09 | |
+| `head_l`, `total_l`, `belly` | ≈ 0 | |
+| `eye` | −0.26 | ⬇️ |
+| `tail_l` | **−0.46** | ⬇️ |
+
+: {tbl-colwidths="[45,35,20]"}
+:::
+
+:::: {.column width="45%"}
+::: callout-important
+**✅ Mixed signs → a trade-off**
+
+- **high PC2** = long **ears** and **feet**
+- **low PC2** = long **tail**
+- the size measurements sit near **zero** — PC2 is not about size at all
+- PC2 is **body shape**: *"ears-and-feet ↔ tail"*
+:::
+::::
+::::::
+
+# The Big Reveal
+
+```{r reveal-plot}
+#| fig-width: 7
+#| fig-height: 3.8
+possum_scores <- possum_df %>%
+  mutate(PC1 = possum_pca$x[, 1],
+         PC2 = possum_pca$x[, 2])
+
+ggplot(possum_scores, aes(x = PC1, y = PC2, color = species)) +
+  geom_point()
+```
+
+# What You Are Looking At
+
+:::::: columns
+::: {.column width="55%"}
+- **Up–down (PC2, shape):** two clouds with a **gap** between them
+  - every mountain brushtail is **above** zero
+  - every short-eared possum is **below** zero
+- **Left–right (PC1, size):** both species spread across **the whole width**
+  - big and small animals in **both** species
+- PCA never saw the word `species`
+:::
+
+:::: {.column width="45%"}
+::: callout-important
+**✅ The answer to today's question**
+
+- **Size** does not tell the two species apart
+- **Shape** does — perfectly
+- The biggest axis (PC1, 43.8%) is **not** the interesting one here
+- **PC1 is not automatically the answer**
+:::
+::::
+::::::
+
+# Prove the Gap
+
+```{r pc2-range}
+possum_scores %>%
+  group_by(species) %>%
+  summarize(n = n(),
+            mean_PC1 = mean(PC1),
+            min_PC2 = min(PC2),
+            max_PC2 = max(PC2))
+```
+
+- Highest short-eared: **−0.12** · lowest mountain brushtail: **+0.17**
+- **No overlap** — not one animal on the wrong side
+- PC1 means: **0.26** vs **−0.34** — almost the same size
+
+# Back to the Raw Data
+
+```{r raw-means}
+possum_df %>%
+  group_by(species) %>%
+  summarize(ear_l = mean(ear_l),
+            foot_l = mean(foot_l),
+            tail_l = mean(tail_l),
+            total_l = mean(total_l))
+```
+
+::: callout-important
+**✅ Step 2 of the two-step: check the extremes against what you know**
+
+- The **short-eared** possum has ears **7.6 mm shorter** (44.9 vs 52.5) and feet 7 mm shorter
+- Its tail is **2 cm longer** — the low end of PC2
+- **Body length is the same** (86.8 vs 87.6 cm) — which is why PC1 cannot split them
+:::
+
+# 🧩 Chunk 4 of 5 · Explore It
+
+**We will cover:** hover to find the sites, and a biplot of all nine arrows.
+
+# Hover: Which Site Is Which?
+
+```{r hover-plot}
+#| eval: !expr is_html
+#| fig-width: 9
+#| fig-height: 4.4
+hover_plot <- ggplot(possum_scores,
+                     aes(x = PC1, y = PC2, color = species,
+                         text = paste(site_name, sex, "· animal", animal))) +
+  geom_point()
+
+ggplotly(hover_plot, tooltip = "text")
+```
+
+```{r hover-static}
+#| echo: false
+#| eval: !expr '!is_html'
+#| fig-width: 6.5
+#| fig-height: 3.4
+ggplot(possum_scores, aes(x = PC1, y = PC2, color = site_name, shape = species)) +
+  geom_point() +
+  labs(caption = "Static view - in the HTML slides you can hover for each animal's site")
+```
+
+# What the Hover Shows
+
+:::::: columns
+::: {.column width="55%"}
+- **Far left (biggest):** Byrangery — module 24's longest possums (92.2 cm)
+- **Far right (smallest):** Bellbird and Allyn River
+- Bellbird and Cambarville are **both** Victorian, **both** mountain brushtail
+  - at opposite ends of PC1
+  - **same** height on PC2
+:::
+
+:::: {.column width="45%"}
+::: callout-note
+**🧠 Size is a site thing, shape is a species thing**
+
+- **Size** changes from forest to forest — food, climate, chance
+- **Shape** stays with the species wherever it lives
+- That is the pattern the 2002 paper leaned on
+:::
+::::
+::::::
+
+# The Biplot
+
+```{r biplot}
+#| fig-width: 8
+#| fig-height: 3.8
+arrows_df <- as_tibble(possum_pca$rotation[, 1:2], rownames = "measure") %>%
+  mutate(PC1 = PC1 * 4,
+         PC2 = PC2 * 4)
+
+ggplot(possum_scores, aes(x = PC1, y = PC2)) +
+  geom_point(aes(color = species), alpha = 0.5) +
+  geom_segment(data = arrows_df,
+               aes(x = 0, y = 0, xend = PC1, yend = PC2),
+               arrow = arrow(length = unit(0.2, "cm"))) +
+  geom_text_repel(data = arrows_df, aes(label = measure), size = 3.2)
+```
+
+# Reading the Arrows
+
+:::::: columns
+::: {.column width="55%"}
+- **Every arrow points left** — every measurement grows towards big possums
+- `ear_l` and `foot_l` point **up**, towards the mountain brushtails
+  - close together → correlated (0.78)
+- `tail_l` points **down**, towards the short-eared possums
+- `head_l`, `skull_w`, `total_l`, `chest`, `belly` point **straight left**
+  - pure size, no help with species
+:::
+
+:::: {.column width="45%"}
+::: callout-important
+**✅ Same rules as the Pokémon**
+
+- arrows close together → correlated
+- at right angles → unrelated
+- opposite → trade-off
+
+And report the shadow: *PC1 + PC2 = **65.8%***
+:::
+::::
+::::::
+
+# 🧩 Chunk 5 of 5 · PERMANOVA
+
+**We will cover:** turning "it looks different" into a test.
+
+# PCA Describes. It Does Not Test.
+
+:::::: columns
+::: {.column width="55%"}
+- The plot **looks** convincing
+- But a reviewer will ask: *"Could two random groups look that different?"*
+- PCA has **no p-value** — it only draws
+- Module 24 answered that kind of question with **ANOVA**
+  - but ANOVA takes **one** response at a time
+  - we have **nine**
+:::
+
+:::: {.column width="45%"}
+::: callout-note
+**🧠 PERMANOVA**
+
+**PERM**utational **M**ultivariate **ANOVA**
+
+- **multivariate** — all nine measurements at once
+- **permutational** — gets its p-value by **shuffling**, not from an F table
+:::
+::::
+::::::
+
+# The Idea in Three Steps
+
+:::::: columns
+::: {.column width="55%"}
+1.  **Distance** — how different is every possum from every other, across all nine measurements?
+2.  **F** — are possums of the **same** species closer together than possums of **different** species?
+    - same idea as ANOVA: *between-group* vs *within-group*
+3.  **Shuffle** — scramble the species labels 999 times, recompute F each time
+    - **p** = how often a shuffle beats the real F
+:::
+
+:::: {.column width="45%"}
+::: callout-tip
+**🎯 Why shuffle?**
+
+- If species did **not** matter, the labels would be arbitrary
+- Shuffling them shows what F looks like **by chance**
+- No normality assumption needed — the shuffles **are** the reference
+:::
+::::
+::::::
+
+# Step 1 · Distances
+
+```{r distance}
+possum_dist <- dist(scale(possum_meas))
+```
+
+:::::: columns
+::: {.column width="55%"}
+- `scale()` — the same standardising `scale. = TRUE` did inside `prcomp()`
+  - every measurement gets mean 0, sd 1
+  - so millimetres and centimetres count equally
+- `dist()` — the straight-line distance between **every pair** of possums in 9-D
+  - 103 possums → **5,253** pairs
+:::
+
+:::: {.column width="45%"}
+::: callout-warning
+**⚠️ Forget `scale()` and the test changes**
+
+Raw `dist()` lets the measurements with the biggest numbers (head length, ~90 mm) drown out the small ones (eye, ~15 mm).
+:::
+::::
+::::::
+
+# Step 2 + 3 · `adonis2()`
+
+```{r permanova}
+set.seed(42)
+adonis2(possum_dist ~ species, data = possum_df, permutations = 999)
+```
+
+# Reading the Table
+
+:::::: columns
+::: {.column width="55%"}
+- **F = 25.4** — between-species distance is large next to within-species
+- **R² = 0.20** — species explains **20%** of all the variation in nine measurements
+- **p = 0.001** — none of the 999 shuffles reached 25.4
+  - with 999 shuffles, 0.001 is **the smallest p possible**
+:::
+
+:::: {.column width="45%"}
+::: callout-note
+**🧠 `set.seed(42)`**
+
+- shuffling is **random**
+- `set.seed()` makes your random shuffles the **same** as mine
+- without it, p might come out 0.001 one run and 0.002 the next
+:::
+::::
+::::::
+
+# What the Shuffles Looked Like
+
+```{r shuffle-plot}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 3.2
+set.seed(42)
+perm_res <- adonis2(possum_dist ~ species, data = possum_df, permutations = 999)
+perm_F <- tibble(F = permustats(perm_res)$permutations[, 1])
+
+ggplot(perm_F, aes(x = F)) +
+  geom_histogram(bins = 40, fill = "grey70") +
+  geom_vline(xintercept = perm_res$F[1], color = "firebrick", linewidth = 1) +
+  annotate("text", x = perm_res$F[1], y = Inf, vjust = 1.5, hjust = 1.05,
+           label = "real F = 25.4", color = "firebrick") +
+  labs(x = "F from 999 shuffled species labels", y = "Count") +
+  theme_minimal(base_size = 12)
+```
+
+- **Grey** = F when species labels are scrambled — the biggest of 999 was **5.9**
+- **Red** = the real F. Nowhere near the shuffles
+
+# Why Only R² = 0.20?
+
+:::::: columns
+::: {.column width="55%"}
+- PC2 separated the species **perfectly**… so why does species explain only 20%?
+- Because PERMANOVA uses **all nine** dimensions
+  - **PC1 (size)** is the biggest source of variation — 43.8%
+  - and size has **nothing** to do with species
+- Most of the distance between two possums is about **size**
+:::
+
+:::: {.column width="45%"}
+::: callout-important
+**✅ Two true statements**
+
+- Species explains **only a fifth** of the total variation
+- Species separates the animals **completely** on body shape
+
+A small R² does not mean a weak result. It means **other things vary too**.
+:::
+::::
+::::::
+
+# The One Assumption: Equal Spread
+
+:::::: columns
+::: {.column width="55%"}
+- PERMANOVA does not care about normality
+- It **does** care whether the groups have **similar spread**
+  - one tight cloud + one loose cloud can fool it
+  - it would call that "different" when only the **spread** differs
+- `betadisper()` = the multivariate **Levene's test**
+:::
+
+:::: {.column width="45%"}
+::: callout-note
+**🧠 Same logic as Module 24**
+
+| ANOVA | PERMANOVA |
+|-------|-----------|
+| `leveneTest()` | `betadisper()` |
+| equal variance | equal spread |
+| want p > 0.05 | want p > 0.05 |
+
+: {tbl-colwidths="[50,50]"}
+:::
+::::
+::::::
+
+# Check the Spread
+
+```{r betadisper}
+possum_disp <- betadisper(possum_dist, possum_df$species)
+
+set.seed(42)
+permutest(possum_disp)
+```
+
+# Reading the Spread Check
+
+:::::: columns
+::: {.column width="55%"}
+- **p = 0.078** → above 0.05 → spreads are **not** significantly different ✅
+- Average distance to the group centre:
+  - short-eared **2.62**, mountain brushtail **2.23**
+  - short-eared a bit more variable — five sites, ~850 km of coast
+- Passes, but **not by a mile** — say so in the write-up
+:::
+
+:::: {.column width="45%"}
+::: callout-tip
+**🎯 Bonus: does sex matter too?**
+
+```{r sex-test}
+#| eval: false
+adonis2(possum_dist ~ species + sex,
+        data = possum_df, by = "margin")
+```
+
+- species: F = 25.0, p = 0.001
+- sex: F = 1.6, **p = 0.19** — no
+:::
+::::
+::::::
+
+# Writing It Up
+
+::: callout-important
+**📝 The model paragraph**
+
+> Nine body measurements from 103 brushtail possums at seven sites were standardised and reduced by principal component analysis. The first two components explained **65.8%** of the variance (**PC1 43.8%**, **PC2 22.0%**). **PC1** loaded in the same direction on all nine measurements and is interpreted as **overall body size**; it did not differ between species. **PC2** contrasted ear length (**+0.65**) and foot length (+0.52) with tail length (**−0.46**), and separated *Trichosurus cunninghami* (Victoria) from *T. caninus* (NSW and Queensland) with **no overlap**: short-eared possums averaged 44.9 mm ears against 52.5 mm. A PERMANOVA on Euclidean distances of the standardised measurements confirmed that the species differ (**F₁,₁₀₁ = 25.4, R² = 0.20, p = 0.001**, 999 permutations); group dispersions did not differ significantly (betadisper, p = 0.078).
+:::
+
+# What That Paragraph Does
+
+:::::: columns
+::: {.column width="55%"}
+- PCA part: **what went in**, standardised, **% explained**, **names** with loadings, **evidence** from the raw data
+- PERMANOVA part: **distance used**, F with **both df**, **R²**, p, **number of permutations**
+- Assumption reported — **with** its p
+:::
+
+:::: {.column width="45%"}
+::: callout-warning
+**⚠️ Don't over-claim**
+
+**Not OK:** *"PCA proves these are two species."*
+
+**OK:** *"The two species differ consistently in body shape."*
+
+Species are decided by genetics, breeding and shape **together**. We showed the **shape** part.
+:::
+::::
+::::::
+
+# Recap
+
+- The 1995 possums are **two species** — split in 2002
+- **PC1 (43.8%) = size** — all loadings one sign; it does **not** separate the species
+- **PC2 (22.0%) = shape** — ears + feet vs tail; it separates them with **no overlap**
+- The **short-eared** possum really does have shorter ears — **check the raw data**
+- The **sign** of a PC is arbitrary; read which loadings **share** a sign
+- **PERMANOVA** = ANOVA on distances, p-value by **shuffling**
+  - `dist(scale(...))` → `adonis2()` → `betadisper()`
+- **R² = 0.20** but perfect separation — both true; size takes the rest
+
+::: callout-note
+**✅ Next**
+
+Open the activity and type it in — skeleton sections match the activity Parts. 🔴
+:::
