@@ -1,16 +1,13 @@
 ---
 title: "UMD Data Science 2026: Schedule"
-page-layout: full
+toc: false
 execute:
   freeze: false
   cache: false
 ---
 
-This page contains the schedule and links for lectures, activities, homework,
-common code, and assignments. Working Version and subject to many updates!!
-
-
 ```{r}
+#| label: schedule-cards
 #| echo: false
 #| output: asis
 
@@ -22,50 +19,67 @@ library(yaml)
 schedule <- yaml::read_yaml("_schedule.yml")
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
+# One pill per link. Raw HTML is not rewritten by Quarto, so .qmd -> .html here.
 link_types <- list(
-  lecture = list(emoji = "🖥️", label = "Lecture"),
-  activity = list(emoji = "📋", label = "Activity"),
-  homework = list(emoji = "💻", label = "Homework"),
-  assignment = list(emoji = "📝", label = "Assignment"),
-  common_code = list(emoji = "📖", label = "Common Code")
+  lecture     = list(label = "Lecture",     class = "pill-lecture"),
+  activity    = list(label = "Activity",    class = "pill-activity"),
+  homework    = list(label = "Homework",    class = "pill-homework"),
+  assignment  = list(label = "Assignment",  class = "pill-assignment"),
+  common_code = list(label = "Common Code", class = "pill-common_code")
 )
 
-cat('::::::::::::::::::: column-screen-inset-right\n\n')
+html_escape <- function(x) {
+  x <- gsub("&", "&amp;", x, fixed = TRUE)
+  x <- gsub("<", "&lt;", x, fixed = TRUE)
+  gsub(">", "&gt;", x, fixed = TRUE)
+}
+
+pill <- function(path, label, class) {
+  sprintf('<a class="pill %s" href="%s" target="_blank" rel="noopener">%s</a>',
+          class, sub("\\.qmd$", ".html", path), html_escape(label))
+}
+
+out <- c(
+  '<p class="sched-intro">Lectures, activities, and assignments for each class day.',
+  'This is a working version and will be updated through the semester.</p>',
+  '<div class="sched">'
+)
 
 for (wk in schedule$weeks) {
-  heading <- paste0(
-    "Week ",
-    wk$week,
-    if (nzchar(wk$title %||% "")) paste0(": ", wk$title) else ""
-  )
-  cat("###", heading, "\n\n")
-  cat('::: {layout-ncol="2"}\n\n')
-
+  out <- c(out, '<div class="sched-week">', sprintf(
+    '<h3 class="sched-week-title"><span class="sched-wk">Week %s</span><span>%s</span></h3>',
+    wk$week, html_escape(wk$title %||% "")))
+  if (nzchar(wk$note %||% "")) {
+    out <- c(out, sprintf('<p class="sched-note">%s</p>', html_escape(wk$note)))
+  }
+  out <- c(out, '<ul class="sched-list">')
   for (mod in wk$modules) {
-    topic_line <- if (nzchar(mod$topic %||% "")) paste("-", mod$topic) else "-"
-    cat("####", mod$number, topic_line, "\n\n")
-
+    pills <- character()
     for (key in names(link_types)) {
-      path <- mod[[key]]
-      if (!is.null(path)) {
-        info <- link_types[[key]]
-        cat(sprintf("- [%s %s](%s)\n", info$emoji, info$label, path))
+      # a key may hold one path or a list of paths
+      for (path in unlist(mod[[key]])) {
+        pills <- c(pills, pill(path, link_types[[key]]$label, link_types[[key]]$class))
       }
     }
-    cat("\n")
+    row_class <- if (length(pills) == 0) "sched-mod sched-mod-empty" else "sched-mod"
+    out <- c(out, sprintf(
+      '<li class="%s"><span class="sched-num">%s</span><span class="sched-topic">%s</span><span class="sched-links">%s</span></li>',
+      row_class, mod$number, html_escape(mod$topic %||% ""), paste(pills, collapse = " ")))
   }
-  cat(":::\n\n---\n\n")
+  out <- c(out, '</ul>', '</div>')
 }
 
-cat(':::::::::::::::::::\n\n')
-
-if (!is.null(schedule$common_code) && length(schedule$common_code) > 0) {
-  cat("### Common Code you might reference\n\n")
-  cat('::: {layout-ncol="2"}\n\n')
+# Common Code reference: one card, a wrapping grid of pills
+if (length(schedule$common_code) > 0) {
+  out <- c(out, '<div class="sched-week">',
+           '<h3 class="sched-week-title"><span class="sched-wk">Reference</span><span>Common Code you might use</span></h3>',
+           '<div class="sched-code-grid">')
   for (item in schedule$common_code) {
-    cat("####", item$title, "\n\n")
-    cat(sprintf("- [📖 Common Code](%s)\n\n", item$path))
+    out <- c(out, pill(item$path, item$title, "pill-common_code"))
   }
-  cat(":::\n\n")
+  out <- c(out, '</div>', '</div>')
 }
+
+out <- c(out, '</div>')
+cat(out, sep = "\n")
 ```
