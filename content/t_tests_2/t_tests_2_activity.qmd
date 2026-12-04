@@ -1,17 +1,15 @@
 ---
 order: 10
 week: 5
-title: "Activity 10 — T-Tests II: Two-Sample vs. Paired"
+title: "Activity 10 — T-Tests II: Running, Reporting & Extension"
 subtitle: "Check the assumptions, run both tests, plot and report the result"
 author: "Bill Perry"
-date: today
-
 type: activity
 description: >
   Hands-on companion to T-Tests II: read and report a t-test, then on the
   sugar maple leaves average pseudoreplicates, check assumptions, run
   two-sample and paired t-tests, plot the paired result, and try the
-  rank-based backups. Students hand in the same workflow on leaf mass.
+  rank-based backups. The homework runs the same workflow on leaf mass.
 categories: [tidyverse, descriptive-stats]
 
 format:
@@ -22,8 +20,6 @@ execute:
   warning: false
   message: false
 ---
-
-# In-class Activity 10: Two-Sample vs. Paired
 
 ### Today's Objectives
 
@@ -38,19 +34,25 @@ execute:
 ::: callout-tip
 ## 📂 Files for today
 
-- **Skeleton script:** [`10_t_tests_2_skeleton.R`](scripts/10_t_tests_2_skeleton.R) → save it as `scripts/10_t_tests_2.R`.
-- **Leaf data:** [`2026_09_03_data_sci_leaf_area.xlsx`](data/2026_09_03_data_sci_leaf_area.xlsx) → `data/` (you should already have it).
-- **Sugar maple data:** [`2026_09_02_sugar_maple_leaf_area.xlsx`](data/2026_09_02_sugar_maple_leaf_area.xlsx) → `data/` (you have it from Activity 09).
-- Make sure your project has a **`figures/`** folder (Files pane → New Folder) — Part 11 saves a plot there.
+-   **In-class skeleton:** [`10_t_tests_2_skeleton.R`](scripts/10_t_tests_2_skeleton.R) → save it as `scripts/10_t_tests_2.R`
+-   **Homework:** [`10_t_tests_2_homework.R`](scripts/10_t_tests_2_homework.R) → save it under that same name. **This is what you turn in.**
+-   **Leaf data:** [`2026_09_03_data_sci_leaf_area.xlsx`](data/2026_09_03_data_sci_leaf_area.xlsx) → your `data/` folder (you should already have it).
+-   **Sugar maple data:** [`2026_09_02_sugar_maple_leaf_area.xlsx`](data/2026_09_02_sugar_maple_leaf_area.xlsx) → your `data/` folder (you have it from Activity 09). Class and homework both use it.
+-   Make sure your project has a **`figures/`** folder (Files pane → New Folder) — Part 11 and the homework save a plot there.
+:::
+
+::: callout-important
+## How today works
+
+-   The skeleton has a **numbered section for every Part** below (A2 = Part 2, and so on). The code is already written — run it chunk by chunk. Parts 1–6 use **our own leaf data**; Parts 7–12 use sugar maple leaf **area**.
+-   **💭 Think** lines are for talking over with your neighbour. Nothing to write down; nothing graded.
+-   You do **not** turn in `scripts/10_t_tests_2.R`.
 :::
 
 ::: callout-important
 ## What you hand in
 
-Same setup as Activity 09:
-
-- **Part A — in class.** The code is already in your skeleton. Run it chunk by chunk as you work through Parts 1–12 below, and answer the **QA** boxes. Parts 1–6 use **our own leaf data**; Parts 7–12 use sugar maple leaf **area**.
-- **Part B — hand in.** The same maple workflow on leaf **mass** — **you write the code** by copying the matching Part A chunk and changing what needs changing. Answer the **QB** boxes. See [Part 13](#part-13-your-turn-leaf-mass-hand-in).
+Only the **homework**, `scripts/10_t_tests_2_homework.R`: the same maple workflow on leaf **mass**, with the code written by you and the **QB** boxes answered. See [Homework](#homework).
 :::
 
 ------------------------------------------------------------------------
@@ -62,7 +64,25 @@ Same setup as Activity 09:
 
 # Part 1 · Load libraries and data
 
-Already at the top of your skeleton: `readxl`, `tidyverse`, `janitor`, `car`, then `leaf_df` and `maple_df`. Run those lines first.
+**▶ Run this** (already at the top of your skeleton):
+
+``` r
+# Load libraries ---------------------------------------
+library(readxl)      # read Excel files
+library(tidyverse)   # dplyr + ggplot2 + pivot_wider()
+library(janitor)     # clean_names()
+library(car)         # leveneTest()
+
+# Load the leaf data -----------------------------------
+leaf_df <-
+  read_excel("data/2026_09_03_data_sci_leaf_area.xlsx") %>%
+  clean_names()
+
+# Load the sugar maple data ----------------------------
+maple_df <-
+  read_excel("data/2026_09_02_sugar_maple_leaf_area.xlsx") %>%
+  clean_names()
+```
 
 ------------------------------------------------------------------------
 
@@ -94,7 +114,7 @@ tibble(
 
 : {tbl-colwidths="[40,60]"}
 
-✏️ **QA2:** Reject or fail to reject H₀? Does the CI include zero? Write the results sentence using the template *[Finding] (Welch's t-test: t(df) = X.XX, p = X.XX).*
+💭 **Think:** Reject or fail to reject H₀? Does the CI include zero? Say the results sentence out loud using the template *[Finding] (Welch's t-test: t(df) = X.XX, p = X.XX).*
 
 ------------------------------------------------------------------------
 
@@ -113,7 +133,7 @@ leaf_df %>%
 
 Each team went to **one tree** and picked leaves off the sunny side and the shady side of **that** tree.
 
-✏️ **QA3:** Did every team turn in the same number of leaves?
+💭 **Think:** Did every team turn in the same number of leaves?
 
 ------------------------------------------------------------------------
 
@@ -144,9 +164,13 @@ leaf_paired_model
 - `row_number()` numbers the leaves **1, 2, 3…** inside each team and side
 - `pivot_wider()` puts the shady and sunny leaf with the **same number** in the same row
 
-> ⚠️ **Watch out!** Look at the `shady` and `sunny` columns for the teams with uneven counts — some rows have `NA`. Those leaves had no partner, and `t.test()` **dropped them without telling you**.
+::: callout-warning
+## Watch out!
 
-✏️ **QA4:** Record t, df, and *p*. **Why** is shady leaf #1 get paired with sunny leaf #1? Is there any real reason those two leaves belong together?
+Look at the `shady` and `sunny` columns for the teams with uneven counts — some rows have `NA`. Those leaves had no partner, and `t.test()` **dropped them without telling you**.
+:::
+
+💭 **Think:** Look at t, df, and *p*. **Why** does shady leaf #1 get paired with sunny leaf #1? Is there any real reason those two leaves belong together?
 
 ------------------------------------------------------------------------
 
@@ -173,7 +197,7 @@ leaf_df
 
 Because you reused the names `leaf_df` and `mass_g`, **every line of code below keeps working** — this is how real analysis goes. You don't write a new script; you fix how the data are built and rerun.
 
-✏️ **QA5:** What is one row now — a leaf, a side, a team, or a tree?
+💭 **Think:** What is one row now — a leaf, a side, a team, or a tree?
 
 ------------------------------------------------------------------------
 
@@ -187,7 +211,9 @@ pseudo_2s     <- leaf_model
 pseudo_paired <- leaf_paired_model
 ```
 
-> ⚠️ Run those two lines **before** you rerun Parts 2 and 4, or the old results are gone.
+::: callout-warning
+Run those two lines **before** you rerun Parts 2 and 4, or the old results are gone.
+:::
 
 Then put all four side by side:
 
@@ -207,7 +233,7 @@ tibble(
 )
 ```
 
-✏️ **QA6:** What happened to `df`? Did you lose data, or stop double-counting it? Now look at the **sign** of t: shady leaves looked *heavier* before averaging and *lighter* after. Given your answer to QA3 about uneven leaf counts, why would averaging change the direction of the difference?
+💭 **Think:** What happened to `df`? Did you lose data, or stop double-counting it? Now look at the **sign** of t: shady leaves looked *heavier* before averaging and *lighter* after. Given what you saw in Part 3 about uneven leaf counts, why would averaging change the direction of the difference?
 
 ------------------------------------------------------------------------
 
@@ -215,7 +241,7 @@ tibble(
 >
 > Parts 7–12, all in one go: average the leaves on each side of each tree, check the
 > assumptions, run the two-sample and the paired t-test, plot and report the paired
-> result, then the rank-based backups. Then start Part B.
+> result, then the rank-based backups. Then start the homework.
 
 # Part 7 · Average per tree and side
 
@@ -234,13 +260,17 @@ maple_tree_df <- maple_df %>%
 maple_tree_df
 ```
 
-✏️ **QA7:** Why average the two leaves from one side of one tree?
+💭 **Think:** Why average the two leaves from one side of one tree?
 
 ------------------------------------------------------------------------
 
 # Part 8 · Two-sample — check, then test
 
-> 💡 **Check → decide → test.** A two-sample t-test needs **each side** to be roughly normal.
+::: callout-tip
+## Check → decide → test.
+
+A two-sample t-test needs **each side** to be roughly normal.
+:::
 
 **▶ Run this:**
 
@@ -254,7 +284,11 @@ maple_tree_df %>%
 leveneTest(area ~ side, data = maple_tree_df)
 ```
 
-> 🔮 **Predict first:** assumptions OK? Then: with 8 trees per side, will the two-sample test be significant?
+::: callout-note
+## Predict first
+
+assumptions OK? Then: with 8 trees per side, will the two-sample test be significant?
+:::
 
 ``` r
 # Welch's two-sample t-test on the tree means ----------
@@ -264,7 +298,7 @@ maple_2s_model <- t.test(area ~ side,
 maple_2s_model
 ```
 
-✏️ **QA8:** Assumptions OK? t, df, *p* — reject or fail to reject?
+💭 **Think:** Assumptions OK? t, df, *p* — reject or fail to reject?
 
 ------------------------------------------------------------------------
 
@@ -283,7 +317,7 @@ maple_tree_df %>%
 
 `group = tree` joins the two points from the same tree with a line.
 
-✏️ **QA9:** How many lines go up? Why can this pattern be so clear when the two-sample test was borderline?
+💭 **Think:** How many lines go up? Why can this pattern be so clear when the two-sample test was borderline?
 
 ------------------------------------------------------------------------
 
@@ -313,7 +347,11 @@ shapiro.test(maple_wide_df$diff)
 - `pivot_wider()` turns the `side` column into a `shady` and a `sunny` column — a sneak peek; you'll learn it in the Pivoting lecture.
 - No Levene's test for a paired test — there is only one set of numbers, the differences.
 
-> 🔮 **Predict first:** will the paired *p* be bigger or smaller than the two-sample *p*?
+::: callout-note
+## Predict first
+
+will the paired *p* be bigger or smaller than the two-sample *p*?
+:::
 
 ``` r
 # Paired t-test ----------------------------------------
@@ -323,9 +361,13 @@ maple_paired_model <- t.test(maple_wide_df$shady,
 maple_paired_model
 ```
 
-> ⚠️ **Watch out!** `t.test(area ~ side, paired = TRUE)` gives an error — R doesn't allow `paired` with a formula. That's why we made the wide table.
+::: callout-warning
+## Watch out!
 
-✏️ **QA10:** Differences normal enough? Paired t, df, *p*, and mean difference? Why is the paired test so much stronger than the two-sample test?
+`t.test(area ~ side, paired = TRUE)` gives an error — R doesn't allow `paired` with a formula. That's why we made the wide table.
+:::
+
+💭 **Think:** Differences normal enough? Paired t, df, *p*, and mean difference? Why is the paired test so much stronger than the two-sample test?
 
 ------------------------------------------------------------------------
 
@@ -365,7 +407,7 @@ ggsave("figures/maple_area_paired_plot.png",
        width = 5, height = 4, dpi = 300)
 ```
 
-✏️ **QA11:** Write the results sentence: *[Finding] (paired t-test: t(df) = X.XX, p = X.XXX; mean difference = X.X cm²).* If *p* is tiny, write "p \< 0.001".
+💭 **Think:** Say the results sentence out loud: *[Finding] (paired t-test: t(df) = X.XX, p = X.XXX; mean difference = X.X cm²).* If *p* is tiny, write "p \< 0.001".
 
 ------------------------------------------------------------------------
 
@@ -391,26 +433,37 @@ wilcox.test(maple_wide_df$shady, maple_wide_df$sunny,
 
 : {tbl-colwidths="[34,33,33]"}
 
-✏️ **QA12:** *p* for each? Which one "misses" the effect the t-test caught? Would you report these here — why or why not?
+💭 **Think:** *p* for each? Which one "misses" the effect the t-test caught? Would you report these here — why or why not?
 
 ------------------------------------------------------------------------
 
-# Part 13 · Your turn: leaf mass (hand in) {#part-13-your-turn-leaf-mass-hand-in}
+# Homework — `10_t_tests_2_homework.R` {#homework}
 
-Start in class, finish before next class. This is **Part B** of your skeleton and it is what gets graded.
+**This is what you turn in:** `scripts/10_t_tests_2_homework.R`
 
-Every step in Part B matches a Part A step. For each `# TODO:`, **copy the matching Part A chunk, paste it under the TODO, and change what needs changing**:
+Start in class if there is time, finish before next class. The homework runs the **same maple workflow (Parts 7–12) on leaf mass** (`mass_g`) instead of leaf area.
 
-- the variable is **`mass_g`**, not `total_area_cm2`
-- call the averaged column **`mass`** (not `area`) — then every later `area` becomes `mass`
-- use **new names** so you don't overwrite Part A: `mass_tree_df`, `mass_wide_df`, `mass_2s_model`, `mass_paired_model`, `mass_results_plot`
-- fix the plot's **y-axis label** and the **file name** in `ggsave()`
+::: callout-important
+## How the homework file works
 
-> ⚠️ **Watch out!** If you get `object 'area' not found`, you renamed the column to `mass` but missed an `area` further down.
+-   It loads its own libraries and the sugar maple data at the top, so it runs on its own.
+-   Each numbered section matches a section of your in-class script (B7 matches A7, up to B12). Where it says **`YOUR CODE`**, copy the matching chunk and change what needs changing:
+    -   the variable is **`mass_g`**, not `total_area_cm2`
+    -   call the averaged column **`mass`** (not `area`) — then every later `area` becomes `mass`
+    -   use **new names**: `mass_tree_df`, `mass_wide_df`, `mass_2s_model`, `mass_paired_model`, `mass_results_plot`
+    -   fix the plot's **y-axis label** and the **file name** in `ggsave()`
+-   The questions are in **QB** boxes next to the code. Give every chunk its own `#` comment.
+:::
 
-Leaf mass tells a **different story** from leaf area. Pay attention to the assumption checks and to what each test says — QB10 asks which test you trust and why.
+::: callout-warning
+## Watch out!
 
-When you're done, run the whole script top to bottom (**Ctrl/Cmd + Shift + Enter**) — it must run with no errors — and hand in `scripts/10_t_tests_2.R`.
+If you get `object 'area' not found`, you renamed the column to `mass` but missed an `area` further down.
+:::
+
+Leaf mass tells a **different story** from leaf area. Pay attention to the assumption checks and to what each test says — one question asks which test you trust and why.
+
+**Before you hand in:** **Session \> Restart R**, then run the whole file top to bottom (**Ctrl/Cmd + Shift + Enter**). It must run with no errors.
 
 ------------------------------------------------------------------------
 

@@ -11,9 +11,8 @@
 #
 # The THINK lines are to talk about, not to answer here.
 #
-# YOU DO NOT TURN THIS FILE IN.
-# The homework is a separate file:
-#   25_anova_one_factor_2_homework.R
+# You do NOT turn this file in. The homework is
+# 25_anova_one_factor_2_homework.R
 #
 # ----------------------------------------------------------
 # THE ANIMALS

@@ -11,9 +11,8 @@
 #
 # The THINK lines are to talk about, not to answer here.
 #
-# YOU DO NOT TURN THIS FILE IN.
-# The homework is a separate file:
-#   21_mapping_redux_homework.R
+# You do NOT turn this file in. The homework is
+# 21_mapping_redux_homework.R
 # ==========================================================
 
 # Install this ONCE, from the Console, BEFORE class:

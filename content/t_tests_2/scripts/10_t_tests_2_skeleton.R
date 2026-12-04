@@ -5,18 +5,15 @@
 #
 # Save this file as scripts/10_t_tests_2.R
 #
-# PART A (in class): run the code and read the output.
-#                    A2-A6  our leaf data: two-sample and
-#                           paired, pseudoreplication, the
-#                           summarize() fix, rerun.
-#                    A7-A12 sugar maple leaf AREA.
-# PART B (hand in):  the same workflow on sugar maple leaf
-#                    MASS — you write the code.
+# IN CLASS: run the code and read the output.
+#   A2-A6   our leaf data: two-sample and paired,
+#           pseudoreplication, the summarize() fix, rerun.
+#   A7-A12  sugar maple leaf AREA.
 #
-# The THINK lines in Part A are to talk about, not to answer
-# here. Part B is what gets graded — answers go in the boxes
-# marked  # # # # # #  — type after "ANSWER:" and start every
-# line with #
+# The THINK lines are to talk about with your neighbour,
+# not to write down.
+#
+# You do NOT turn this file in. The homework is 10_t_tests_2_homework.R
 # ==========================================================
 
 # Load libraries -------------------------------------------
@@ -37,7 +34,7 @@ maple_df <-
 
 
 # ##########################################################
-# PART A — IN CLASS
+# IN CLASS
 # ##########################################################
 
 invisible(NULL)
@@ -312,111 +309,7 @@ wilcox.test(maple_wide_df$shady, maple_wide_df$sunny,
 # t-test caught? Would you report these here?
 
 
-# ##########################################################
-# PART B — HAND IN: sugar maple leaf MASS (mass_g)
-#                   (matches A7-A12)
-#
-# Write the code yourself. Copy the matching Part A code
-# and change what needs changing:
-#   - the variable is mass_g, not total_area_cm2
-#   - call the averaged column `mass` (not `area`)
-#   - use new names so you don't overwrite Part A:
-#     mass_tree_df, mass_wide_df, mass_2s_model,
-#     mass_paired_model, mass_results_plot
-# Every chunk needs a # comment saying what it does.
-# ##########################################################
-
-invisible(NULL)
-
-
-# ---- B7: Average per tree and side ------------------------
-# TODO: mass_tree_df — mean mass_g per tree and side
-
-
-# ---- B8: Two-sample — check, then test --------------------
-# TODO: Shapiro-Wilk p for each side (tree means)
-
-
-# TODO: Levene's test
-
-
-# TODO: Welch's two-sample t-test -> mass_2s_model
-
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# QB8. Assumptions OK? t, df, p? Reject or fail to reject?
-#      Is this the same answer you got for leaf area?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- B9: The slope plot -----------------------------------
-# TODO: one line per tree, sunny -> shady
-
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# QB9. How many lines go up? What does that suggest,
-#      whatever the two-sample test said?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- B10: Paired — check, then test ------------------------
-# TODO: mass_wide_df — pivot_wider + diff column
-
-
-# TODO: QQ plot of the differences
-
-
-# TODO: Shapiro-Wilk on the differences
-
-
-# TODO: paired t-test -> mass_paired_model
-
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# QB10. Differences normal enough? Paired t, df, p, and
-#      mean difference? The two-sample and paired tests
-#      disagree for mass — which one do you trust, and
-#      WHY? (Think about the design.)
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- B11: Plot and report the paired result ----------------
-# TODO: label from mass_paired_model
-
-
-# TODO: mass_results_plot — grey tree lines + mean ± SE
-#       (fix the y-axis label: this is mass in g!)
-
-
-# TODO: save it as figures/maple_mass_paired_plot.png
-
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# QB11. Results sentence for the paired test on mass:
-#      [Finding] (paired t-test: t(df) = X.XX, p = X.XXX;
-#      mean difference = X.XX g).
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- B12: Rank-based backups -------------------------------
-# TODO: Mann-Whitney U on the tree means
-
-
-# TODO: Wilcoxon signed-rank (paired)
-
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# QB12. Do the rank-based tests tell the same story as the
-#      t-tests? Based on your assumption checks, which
-#      test should go in a report — and why?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- Before you hand in -----------------------------------
-# Run the whole script top to bottom (Ctrl/Cmd + Shift + Enter)
-# and make sure there are no errors.
+# ---- Done -------------------------------------------------
+# Save this script. Now open 10_t_tests_2_homework.R - the
+# same maple workflow on leaf MASS. That is the file you
+# turn in.

@@ -46,7 +46,7 @@
 # ANSWERS - every graded question, in one place
 # ==========================================================
 
-# H-Q1. (section H2 - answer BEFORE you run any test)
+# QB1. (section H2 - answer BEFORE you run any test)
 #       From the boxplot alone: do the seven sites look like
 #       a ladder, the way total length did - or do they fall
 #       into GROUPS? Which sites sit together? Is there any
@@ -54,12 +54,12 @@
 # ANSWER:
 #
 #
-# H-Q2. (section H3) Give n and the mean ear length for all
+# QB2. (section H3) Give n and the mean ear length for all
 #       seven sites.
 # ANSWER:
 #
 #
-# H-Q3. (section H5) Report F, BOTH degrees of freedom, p,
+# QB3. (section H5) Report F, BOTH degrees of freedom, p,
 #       and eta-squared. In class eta-squared for total
 #       length was 0.47. In one sentence, what does YOUR
 #       eta-squared say about how much site matters for ears
@@ -67,48 +67,48 @@
 # ANSWER:
 #
 #
-# H-Q4. (section H6) Give the Levene p-value and the
+# QB4. (section H6) Give the Levene p-value and the
 #       Shapiro-Wilk p-value. Which one PASSES and which one
 #       FAILS? Remember which direction is the good one.
 # ANSWER:
 #
 #
-# H-Q5. (section H7) Which animal is the odd one out? Give
+# QB5. (section H7) Which animal is the odd one out? Give
 #       its animal number, its site, and its ear length, and
 #       say how it compares with the other possums at that
 #       site.
 # ANSWER:
 #
 #
-# H-Q6. (section H7) You ran the model again WITHOUT that
+# QB6. (section H7) You ran the model again WITHOUT that
 #       animal. What happened to the Shapiro-Wilk p-value?
 #       What happened to F and to eta-squared? Did the
 #       CONCLUSION change?
 # ANSWER:
 #
 #
-# H-Q7. (section H7) We do not get to delete an animal just
+# QB7. (section H7) We do not get to delete an animal just
 #       because it is inconvenient. So why was it still
 #       worth running the model both ways? What would you
 #       have had to say if the answer HAD changed?
 # ANSWER:
 #
 #
-# H-Q8. (section H8 - use ALL 104 animals) Write out the
+# QB8. (section H8 - use ALL 104 animals) Write out the
 #       letters from multcomp::cld(). Which sites share a
 #       letter with each other, and which sites share
 #       nothing with anybody else?
 # ANSWER:
 #
 #
-# H-Q9. (section H8) Look at the two sites that stand apart.
+# QB9. (section H8) Look at the two sites that stand apart.
 #       Find them in the table of sites and states in the
 #       activity. What do they have in common that the other
 #       five do not?
 # ANSWER:
 #
 #
-# H-Q10. Here are the class results for TOTAL length:
+# QB10. Here are the class results for TOTAL length:
 #
 #          Bellbird a | Allyn River ab | Bulburin b |
 #          Conondale bc | Whian Whian bcd | Cambarville cd |
@@ -122,7 +122,7 @@
 # ANSWER:
 #
 #
-# H-Q11. Three or four sentences, written as the results
+# QB11. Three or four sentences, written as the results
 #        paragraph of a report. Include the test, F with
 #        both df, p, eta-squared, your two assumption checks
 #        (including the one that failed and what you did
@@ -181,7 +181,7 @@ invisible(NULL)
 
 
 # ---- H2 LOOK at it first ---------------------------------
-# -> then answer H-Q1 at the top, BEFORE you test anything.
+# -> then answer QB1 at the top, BEFORE you test anything.
 #
 # In class:
 #   ggplot(possum_df, aes(x = site_name, y = total_l)) +
@@ -194,7 +194,7 @@ invisible(NULL)
 
 
 # ---- H3 The group means ----------------------------------
-# -> then answer H-Q2 at the top.
+# -> then answer QB2 at the top.
 #
 # In class:
 #   possum_df %>%
@@ -219,7 +219,7 @@ invisible(NULL)
 
 
 # ---- H5 The test, and how big it is ----------------------
-# -> then answer H-Q3 at the top.
+# -> then answer QB3 at the top.
 #
 # In class:
 #   Anova(total_model, type = 2)
@@ -231,7 +231,7 @@ invisible(NULL)
 
 
 # ---- H6 Check the assumptions - AFTER fitting ------------
-# -> then answer H-Q4 at the top.
+# -> then answer QB4 at the top.
 #
 # If check_model() errors about the plot being too small,
 # that is your RStudio Plots pane, not your model. Drag the
@@ -249,7 +249,7 @@ invisible(NULL)
 
 
 # ---- H7 One of those checks failed. Find out why. --------
-# -> then answer H-Q5, H-Q6 and H-Q7 at the top.
+# -> then answer QB5, QB6 and QB7 at the top.
 #
 # In class both checks passed. Here one does not. That is
 # NOT a reason to delete data or give up. It is a reason to
@@ -289,7 +289,7 @@ invisible(NULL)
 
 
 # ---- H8 Which sites differ? ------------------------------
-# -> then answer H-Q8, H-Q9 and H-Q10 at the top. H-Q11 is
+# -> then answer QB8, QB9 and QB10 at the top. QB11 is
 #    the write-up - do it last.
 #
 # Go back to ALL 104 animals - ear_model, not
@@ -319,7 +319,7 @@ invisible(NULL)
 #   of Zoology 50: 369-393.
 #   https://doi.org/10.1071/ZO01047
 #
-# Read the abstract. Then read your answer to H-Q10 again.
+# Read the abstract. Then read your answer to QB10 again.
 # ==========================================================
 
 

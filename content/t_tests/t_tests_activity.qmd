@@ -4,14 +4,12 @@ week: 5
 title: "Activity 09 — T-Tests I: Setting Up the Test"
 subtitle: "Hypotheses and checking assumptions before we test"
 author: "Bill Perry"
-date: today
-
 type: activity
 description: >
   Hands-on companion to T-Tests I: state hypotheses, check normality
   (histograms, box plot + QQ plot, Shapiro-Wilk) and variance (Levene's),
-  then run Welch's t-test. Students hand in the same analysis, written
-  themselves, on sugar maple leaves.
+  then run Welch's t-test. The homework repeats the assumption checks,
+  written by the students, on sugar maple leaves.
 categories: [tidyverse, descriptive-stats]
 
 format:
@@ -23,8 +21,6 @@ execute:
   message: false
 ---
 
-# In-class Activity 9: Setting Up the Test
-
 ### Today's Objectives
 
 1.  State null and alternate hypotheses before running any test
@@ -35,28 +31,24 @@ execute:
 ::: callout-tip
 ## 📂 Files for today
 
-- **Skeleton script:** [`09_t_tests_1_skeleton.R`](scripts/09_t_tests_1_skeleton.R) → save it as `scripts/09_t_tests_1.R`.
-- **Leaf data:** [`2026_09_03_data_sci_leaf_area.xlsx`](data/2026_09_03_data_sci_leaf_area.xlsx) → `data/` (you should already have it).
-- **Sugar maple data:** [`2026_09_02_sugar_maple_leaf_area.xlsx`](data/2026_09_02_sugar_maple_leaf_area.xlsx) → `data/`.
+-   **In-class skeleton:** [`09_t_tests_1_skeleton.R`](scripts/09_t_tests_1_skeleton.R) → save it as `scripts/09_t_tests_1.R`
+-   **Homework:** [`09_t_tests_1_homework.R`](scripts/09_t_tests_1_homework.R) → save it under that same name. **This is what you turn in.**
+-   **Leaf data (class):** [`2026_09_03_data_sci_leaf_area.xlsx`](data/2026_09_03_data_sci_leaf_area.xlsx) → your `data/` folder (you should already have it).
+-   **Sugar maple data (homework):** [`2026_09_02_sugar_maple_leaf_area.xlsx`](data/2026_09_02_sugar_maple_leaf_area.xlsx) → your `data/` folder.
+:::
+
+::: callout-important
+## How today works
+
+-   The skeleton has a **numbered section for every Part** below (A2 = Part 2, and so on). The code is already written — run it chunk by chunk.
+-   **💭 Think** lines are for talking over with your neighbour. Nothing to write down; nothing graded.
+-   You do **not** turn in `scripts/09_t_tests_1.R`.
 :::
 
 ::: callout-important
 ## What you hand in
 
-The skeleton has two parts:
-
-- **Part A — in class (leaf data).** The code is already written. Run it chunk by chunk as you work through Parts 1–8 below, and type your answers in the **QA** boxes.
-- **Part B — hand in (sugar maple data).** Only the questions are there. **You write the code** for the assumption checks by copying the matching Part A chunk and changing what needs changing. Answer the **QB** boxes. (The sugar maple t-tests come next lecture.) See [Part 9](#part-9-your-turn-sugar-maple-hand-in).
-
-Answer boxes look like this — type after `ANSWER:` and start every line with `#`:
-
-``` r
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# QA2. How far apart are the two means?
-# ANSWER: shady is about 0.02 g heavier
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-```
+Only the **homework**, `scripts/09_t_tests_1_homework.R`. You write the assumption checks for the sugar maple leaves yourself and answer the **QB** boxes in it. See [Homework](#homework).
 :::
 
 Keep the plots plain today — no colors, labels, or themes needed. The goal is to **read** them, not polish them.
@@ -69,7 +61,7 @@ Keep the plots plain today — no colors, labels, or themes needed. The goal is 
 
 # Part 1 · Load libraries and data
 
-**▶ Run this** (already at the top of your skeleton — it loads *both* data sets):
+**▶ Run this** (already at the top of your skeleton):
 
 ``` r
 # Load libraries ---------------------------------------
@@ -78,27 +70,29 @@ library(tidyverse)   # dplyr + ggplot2
 library(janitor)     # clean_names()
 library(car)         # Levene's test
 
-# Load the leaf data (Part A) --------------------------
+# Load the leaf data -----------------------------------
 leaf_df <-
   read_excel("data/2026_09_03_data_sci_leaf_area.xlsx") %>%
   clean_names()
 
-# Load the sugar maple data (Part B) -------------------
-maple_df <-
-  read_excel("data/2026_09_02_sugar_maple_leaf_area.xlsx") %>%
-  clean_names()
-
 glimpse(leaf_df)
-glimpse(maple_df)
 ```
 
-> ⚠️ **Watch out!** If R says `could not find function "leveneTest"`, you haven't loaded `library(car)`. Install it once with `install.packages("car")`.
+::: callout-warning
+## Watch out!
+
+If R says `could not find function "leveneTest"`, you haven't loaded `library(car)`. Install it once with `install.packages("car")`.
+:::
 
 ------------------------------------------------------------------------
 
 # Part 2 · Quick descriptive stats
 
-> 🔮 **Predict first:** guess the mean leaf mass for each side and which side has more spread (bigger SD).
+::: callout-note
+## Predict first
+
+guess the mean leaf mass for each side and which side has more spread (bigger SD).
+:::
 
 **▶ Run this:**
 
@@ -113,7 +107,7 @@ leaf_df %>%
   )
 ```
 
-✏️ **QA2:** How far apart are the two means? Which side has the bigger SD?
+💭 **Think:** How far apart are the two means? Which side has the bigger SD?
 
 ------------------------------------------------------------------------
 
@@ -123,7 +117,7 @@ leaf_df %>%
 
 # Part 3 · State your hypotheses FIRST
 
-✏️ **QA3:** Write H₀ and Hₐ for leaf mass, in words and in symbols (use μ for "mean"). Say whether the test is one- or two-tailed, and what α is. There is no code for this part — just the answer box.
+💭 **Think:** Say H₀ and Hₐ for leaf mass out loud, in words and in symbols (use μ for "mean"). Is the test one- or two-tailed, and what is α? There is no code for this part.
 
 ------------------------------------------------------------------------
 
@@ -141,7 +135,7 @@ leaf_df %>%
   facet_wrap(~shade, ncol = 1)
 ```
 
-✏️ **QA4:** For each side — roughly bell-shaped, or lopsided with a long tail? Which side spreads wider?
+💭 **Think:** For each side — roughly bell-shaped, or lopsided with a long tail? Which side spreads wider?
 
 ------------------------------------------------------------------------
 
@@ -182,7 +176,11 @@ A QQ plot uses **every leaf** as a quantile, not just three. R:
 
 **If the data are normal, the dots fall on a straight line.**
 
-> 🔮 **Predict first:** From the box plot, which side's dots do you expect to bend away from the line — and at the top or the bottom?
+::: callout-note
+## Predict first
+
+From the box plot, which side's dots do you expect to bend away from the line — and at the top or the bottom?
+:::
 
 **▶ Run this:**
 
@@ -211,7 +209,7 @@ leaf_df %>%
 
 A little wiggle at the very ends is normal. Look for a **clear bend**.
 
-✏️ **QA5:** For each side, do the dots follow the line? Where do they bend away? Does that match the long whisker in the box plot and the tail in the histogram?
+💭 **Think:** For each side, do the dots follow the line? Where do they bend away? Does that match the long whisker in the box plot and the tail in the histogram?
 
 ------------------------------------------------------------------------
 
@@ -223,7 +221,11 @@ The plots are your main evidence. Shapiro-Wilk puts a *p*-value on it.
 - ***p* \> 0.05** → no evidence against normality
 - ***p* \< 0.05** → evidence the data are not normal
 
-> 🔮 **Predict first:** From your QQ plots, will *p* be above or below 0.05 for each side?
+::: callout-note
+## Predict first
+
+From your QQ plots, will *p* be above or below 0.05 for each side?
+:::
 
 **▶ Run this:**
 
@@ -236,9 +238,13 @@ leaf_df %>%
 
 This is the same `group_by()` + `summarize()` you use for means — it runs the test once per side. `$p.value` pulls just the *p*-value out of the test result.
 
-✏️ **QA6:** Record *p* for each side. Does the test agree with your QQ plots?
+💭 **Think:** What is *p* for each side? Does the test agree with your QQ plots?
 
-> ⚠️ **Watch out!** A *p* just under 0.05 with a QQ plot that is *mostly* on the line is a mild problem, not a disaster — the t-test handles small departures from normality.
+::: callout-warning
+## Watch out!
+
+A *p* just under 0.05 with a QQ plot that is *mostly* on the line is a mild problem, not a disaster — the t-test handles small departures from normality.
+:::
 
 ------------------------------------------------------------------------
 
@@ -248,7 +254,11 @@ This is the same `group_by()` + `summarize()` you use for means — it runs the 
 - ***p* \> 0.05** → spreads not significantly different
 - ***p* \< 0.05** → spreads differ
 
-> 🔮 **Predict first:** From your SDs in Part 2 and the stacked histograms, will *p* be above or below 0.05?
+::: callout-note
+## Predict first
+
+From your SDs in Part 2 and the stacked histograms, will *p* be above or below 0.05?
+:::
 
 **▶ Run this:**
 
@@ -257,7 +267,7 @@ This is the same `group_by()` + `summarize()` you use for means — it runs the 
 leveneTest(mass_g ~ shade, data = leaf_df)
 ```
 
-✏️ **QA7:** Record F and *p*. We use Welch's t-test either way — why is it the safe choice?
+💭 **Think:** What are F and *p*? We use Welch's t-test either way — why is it the safe choice?
 
 ------------------------------------------------------------------------
 
@@ -265,7 +275,11 @@ leveneTest(mass_g ~ shade, data = leaf_df)
 
 # Part 8 · Run Welch's t-test
 
-> 🔮 **Predict first:** above or below 0.05?
+::: callout-note
+## Predict first
+
+above or below 0.05?
+:::
 
 **▶ Run this:**
 
@@ -276,30 +290,37 @@ leaf_model <- t.test(mass_g ~ shade, data = leaf_df,
 leaf_model
 ```
 
-✏️ **QA8:** Record **t**, **df**, and the ***p*-value**. Do you reject H₀ or fail to reject it? We go through every line of this output next lecture.
+💭 **Think:** Find **t**, **df**, and the ***p*-value**. Do you reject H₀ or fail to reject it? We go through every line of this output next lecture.
 
-**Save your script.** That's Part A done — on to Part B.
+**Save your script.** That's the in-class part done — on to the homework.
 
 ------------------------------------------------------------------------
 
-# Part 9 · Your turn: sugar maple (hand in) {#part-9-your-turn-sugar-maple-hand-in}
+# Homework — `09_t_tests_1_homework.R` {#homework}
 
-Start in class, finish before next class. This is **Part B** of your skeleton and it is what gets graded. You are checking the **assumptions only** — the sugar maple t-tests (two-sample *and* paired) are T-Tests II.
+**This is what you turn in:** `scripts/09_t_tests_1_homework.R`
 
-Every step in Part B matches a step in Part A. For each `# TODO:`, **copy the matching Part A chunk, paste it under the TODO, and change what needs changing**. Things that are different:
+Start in class if there is time, finish before next class. You check the **assumptions only** for the **sugar maple** leaves — the sugar maple t-tests (two-sample *and* paired) are T-Tests II.
 
-- the data frame is **`maple_df`**
-- the groups are in a column called **`side`** (not `shade`)
-- sugar maple leaves are **much heavier** (about 2–5 g) — a `binwidth` of 0.05 will give you a comb of skinny bars; pick a better one
-- **B8 changes the variable too:** repeat the checks for leaf area, `total_area_cm2`
-- **B9** looks at the design — how many leaves came from each tree and side
-- **B10** is your decision: based on your checks, is a t-test OK for mass and for area?
+::: callout-important
+## How the homework file works
 
-Give every chunk its own `#` comment, and answer every **QB** box.
+-   It loads its own libraries and the sugar maple data at the top, so it runs on its own.
+-   Each numbered section matches a section of your in-class script (B2 matches A2, and so on). Where it says **`YOUR CODE`**, copy the matching chunk and change what needs changing:
+    -   the data frame is **`maple_df`**
+    -   the groups are in a column called **`side`** (not `shade`)
+    -   sugar maple leaves are **much heavier** (about 2–5 g) — a `binwidth` of 0.05 gives a comb of skinny bars; pick a better one
+-   **B8** repeats the checks for leaf **area** (`total_area_cm2`), **B9** looks at the design (leaves per tree and side), and **B10** is your decision: is a t-test OK for mass and for area?
+-   The questions are in **QB** boxes next to the code. Give every chunk its own `#` comment.
+:::
 
-> ⚠️ **Watch out!** If you get `object 'shade' not found`, you changed the data frame but not the group column.
+::: callout-warning
+## Watch out!
 
-When you're done, run the whole script top to bottom (**Ctrl/Cmd + Shift + Enter**) — it must run with no errors — and hand in `scripts/09_t_tests_1.R`.
+If you get `object 'shade' not found`, you changed the data frame but not the group column.
+:::
+
+**Before you hand in:** **Session \> Restart R**, then run the whole file top to bottom (**Ctrl/Cmd + Shift + Enter**). It must run with no errors.
 
 ------------------------------------------------------------------------
 

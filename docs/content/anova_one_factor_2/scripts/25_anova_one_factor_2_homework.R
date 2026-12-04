@@ -48,55 +48,55 @@
 # ANSWERS - every graded question, in one place
 # ==========================================================
 
-# H-Q1. (section H1) Why do we filter to sex == "m" again?
+# QB1. (section H1) Why do we filter to sex == "m" again?
 #       Answer in terms of the QUESTION being asked, not in
 #       terms of the code.
 # ANSWER:
 #
 #
-# H-Q2. (section H2) Give n and the mean hindtibia for each
+# QB2. (section H2) Give n and the mean hindtibia for each
 #       of the three morphs, and the mean pronotum alongside
 #       it. Does body size climb across the morphs?
 # ANSWER:
 #
 #
-# H-Q3. (section H4) RAW hindtibia: report F, BOTH degrees
+# QB3. (section H4) RAW hindtibia: report F, BOTH degrees
 #       of freedom, p, and eta-squared. Give the Levene and
 #       Shapiro p-values and say PASS or FAIL for each.
 # ANSWER:
 #
 #
-# H-Q4. (section H4) Write out the letters from cld() for
+# QB4. (section H4) Write out the letters from cld() for
 #       raw hindtibia. Which morphs separate?
 # ANSWER:
 #
 #
-# H-Q5. (section H5) Why do we NOT need sqrt() this time,
+# QB5. (section H5) Why do we NOT need sqrt() this time,
 #       when we did need it for the ears? Answer in terms of
 #       UNITS.
 # ANSWER:
 #
 #
-# H-Q6. (section H6) RELATIVE hindtibia: report F, both df,
+# QB6. (section H6) RELATIVE hindtibia: report F, both df,
 #       p, and eta-squared, plus both assumption p-values
 #       and PASS/FAIL.
 # ANSWER:
 #
 #
-# H-Q7. (section H6) Write out the letters for relative
-#       hindtibia. Compare them to your H-Q4 letters. What
+# QB7. (section H6) Write out the letters for relative
+#       hindtibia. Compare them to your QB4 letters. What
 #       changed?
 # ANSWER:
 #
 #
-# H-Q8. Compare your eta-squared values from H-Q3 and H-Q6.
+# QB8. Compare your eta-squared values from QB3 and QB6.
 #       How much of the raw effect was really about body
 #       size? Is the leftover difference still worth
 #       reporting?
 # ANSWER:
 #
 #
-# H-Q9. In class the ear result went all the way to nothing
+# QB9. In class the ear result went all the way to nothing
 #       (p = 0.449, all three sharing one letter). Your hind
 #       leg result does NOT. In two or three sentences: what
 #       is the biological difference between a trait that
@@ -105,7 +105,7 @@
 # ANSWER:
 #
 #
-# H-Q10. Three or four sentences as a results paragraph,
+# QB10. Three or four sentences as a results paragraph,
 #        reporting BOTH analyses - raw and relative - with
 #        F, both df, p, eta-squared, your assumption checks,
 #        and the letters. Remember: never write "no
@@ -113,13 +113,13 @@
 # ANSWER:
 #
 #
-# H-Q11. (OPTIONAL section H7) For `eye`, give the Shapiro
+# QB11. (OPTIONAL section H7) For `eye`, give the Shapiro
 #        p-value for the RAW model and for the RELATIVE
 #        model. Which one fails?
 # ANSWER:
 #
 #
-# H-Q12. (OPTIONAL section H7) The relative eye model is
+# QB12. (OPTIONAL section H7) The relative eye model is
 #        both the more meaningful question AND the
 #        better-behaved model. Is that a coincidence? Give
 #        one reason dividing by body size might also tidy up
@@ -146,7 +146,7 @@ invisible(NULL)
 
 
 # ---- H1 Read it in, males only, factor the morph ---------
-# -> then answer H-Q1 at the top.
+# -> then answer QB1 at the top.
 #
 # In class:
 #   weta_df <- weta_raw %>%
@@ -166,10 +166,10 @@ invisible(NULL)
 
 
 # ---- H2 Look at it, and get the means --------------------
-# -> then answer H-Q2 at the top.
+# -> then answer QB2 at the top.
 #
 # Put mean pronotum next to mean hindtibia, the way we did
-# in class. You will need it for H-Q8.
+# in class. You will need it for QB8.
 #
 # In class:
 #   ggplot(weta_df, aes(x = morph, y = foretibia)) +
@@ -198,7 +198,7 @@ invisible(NULL)
 
 
 # ---- H4 Raw: test, size, assumptions, letters ------------
-# -> then answer H-Q3 and H-Q4 at the top.
+# -> then answer QB3 and QB4 at the top.
 #
 # In class:
 #   Anova(fore_model, type = 2)
@@ -213,7 +213,7 @@ invisible(NULL)
 
 
 # ---- H5 Build the relative trait -------------------------
-# -> then answer H-Q5 at the top.
+# -> then answer QB5 at the top.
 #
 # For the EARS we had to write sqrt(ear) / pronotum, because
 # ear was an AREA in mm^2 and pronotum is a LENGTH in mm.
@@ -239,8 +239,8 @@ invisible(NULL)
 
 
 # ---- H6 Relative: the whole recipe again -----------------
-# -> then answer H-Q6, H-Q7 and H-Q8 at the top. H-Q9 and
-#    H-Q10 are the write-up - do those last.
+# -> then answer QB6, QB7 and QB8 at the top. QB9 and
+#    QB10 are the write-up - do those last.
 #
 # Fit it, check both assumptions, test it, get eta-squared,
 # and get the letters. Same five calls as H4.
@@ -260,7 +260,7 @@ invisible(NULL)
 # ==========================================================
 
 # ---- H7 eye, raw and relative ----------------------------
-# -> then answer H-Q11 and H-Q12 at the top.
+# -> then answer QB11 and QB12 at the top.
 
 # YOUR CODE:
 # eye_df <- weta_raw %>%

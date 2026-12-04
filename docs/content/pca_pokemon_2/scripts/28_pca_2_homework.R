@@ -31,21 +31,21 @@
 # ==========================================================
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q1. (section 1) With eight columns, what % does PC1
+# QB1. (section 1) With eight columns, what % does PC1
 #       hold? PC2? PC1 + PC2? More or less than in class?
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q2. (section 2) Are all eight PC1 loadings the same
+# QB2. (section 2) Are all eight PC1 loadings the same
 #       sign? Do height and weight join in? Give PC1 a name.
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q3. (section 2) In the PC2 column, give the two biggest
+# QB3. (section 2) In the PC2 column, give the two biggest
 #       positive and two biggest negative loadings. Then
 #       give PC2 a name: what does high mean, what does low
 #       mean?
@@ -54,22 +54,22 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q4. (section 4) Name the top 4 and bottom 4 Pokemon on
-#       PC2. Do their stats support your name from H-Q3?
+# QB4. (section 4) Name the top 4 and bottom 4 Pokemon on
+#       PC2. Do their stats support your name from QB3?
 #       If not, change the name - and say that you did.
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q5. (sections 5 and 6) Where do the legendaries and
+# QB5. (sections 5 and 6) Where do the legendaries and
 #       mythicals sit on the new plot? Same as in class?
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q6. (section 6) One Pokemon is so far out on PC1 it
+# QB6. (section 6) One Pokemon is so far out on PC1 it
 #       squashes the whole plot. Hover to find it. Who is
 #       it, and what about its height and weight puts it
 #       there? (Look it up in pokemon.)
@@ -78,7 +78,7 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q7. (section 8) On your biplot, which arrow points
+# QB7. (section 8) On your biplot, which arrow points
 #       closest to weight_kg? Which arrows point nearly
 #       opposite to it on PC2? What does that tell you?
 # ANSWER:
@@ -86,7 +86,7 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q8. Five or six sentences, written as a PCA results
+# QB8. Five or six sentences, written as a PCA results
 #       paragraph (follow the model in Activity 28, Part
 #       10): what went in, that it was standardised,
 #       variance per axis and together, a NAME for each
@@ -124,7 +124,7 @@ poke_stats <- pokemon %>%
 # stat points. scale. = TRUE puts all eight on equal terms.
 
 # YOUR CODE - the prcomp() and summary() lines from class
-# section 1:  -> H-Q1
+# section 1:  -> QB1
 
 
 
@@ -132,7 +132,7 @@ invisible(NULL)
 
 
 # ---- 2 The loadings table --------------------------------
-# YOUR CODE (copy section 2 from class):  -> H-Q2, H-Q3
+# YOUR CODE (copy section 2 from class):  -> QB2, QB3
 
 
 
@@ -143,7 +143,7 @@ invisible(NULL)
 # YOUR CODE (copy section 4 from class). One change: add
 # weight_kg to both select() lines, so they read
 #   select(name, defense, speed, weight_kg, PC2)
-# -> H-Q4
+# -> QB4
 
 
 
@@ -151,7 +151,7 @@ invisible(NULL)
 
 
 # ---- 5 The picture, coloured by status -------------------
-# YOUR CODE (copy section 5 from class):  -> H-Q5
+# YOUR CODE (copy section 5 from class):  -> QB5
 
 
 
@@ -159,7 +159,7 @@ invisible(NULL)
 
 
 # ---- 6 Hover to explore ----------------------------------
-# YOUR CODE (copy section 6 from class):  -> H-Q6
+# YOUR CODE (copy section 6 from class):  -> QB6
 
 
 
@@ -182,7 +182,7 @@ arrows_df <- as_tibble(poke_pca$rotation[, 1:2], rownames = "stat") %>%
 
 arrows_df
 
-# YOUR CODE - the biplot ggplot() from class:  -> H-Q7
+# YOUR CODE - the biplot ggplot() from class:  -> QB7
 
 
 

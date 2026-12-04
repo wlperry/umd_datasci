@@ -1,18 +1,16 @@
 ---
 order: 15
 week: 8
-title: "Activity 15 — Wide, Long, and Wild: Pivoting Real Data"
+title: "Activity 15 — Lake Superior Ice: Pivoting Data"
 subtitle: "Reshaping Lake Superior ice cover with pivot_longer() and pivot_wider()"
 author: "Bill Perry"
-date: today
-
 type: activity
 description: >
   Hands-on companion to the pivoting lecture. Students read NOAA's messy wide
   ice-cover file straight from the web, pivot it long, fix winters that cross
   the new year, summarize, pivot back wider, regress monthly ice on year,
   rebuild NOAA's spaghetti plot, and model the trend in maximum ice cover.
-  Students hand in the finished script.
+  Homework repeats it on a different Great Lake.
 categories: [tidyverse, wrangling, pivoting]
 
 format:
@@ -23,8 +21,6 @@ execute:
   warning: false
   message: false
 ---
-
-# In-class Activity 15: Pivoting Lake Superior Ice Data
 
 ### Today's Objectives
 
@@ -43,17 +39,17 @@ execute:
 ::: callout-tip
 ## 📂 Files for today
 
-- **Skeleton script:** [`15_ice_pivot_skeleton.R`](scripts/15_ice_pivot_skeleton.R) → save it as `scripts/15_ice_pivot.R`.
-- **No data file.** The skeleton reads a live NOAA text file off the web — you need an internet connection.
+-   **In-class skeleton:** [`15_ice_pivot_skeleton.R`](scripts/15_ice_pivot_skeleton.R) → save it as `scripts/15_ice_pivot.R`
+-   **Homework:** [`15_ice_pivot_homework.R`](scripts/15_ice_pivot_homework.R) → save it under that same name. **This is what you turn in.**
+-   **No data file.** Both scripts read a live NOAA text file off the web — you need an internet connection.
 :::
 
 ::: callout-important
 ## What you hand in
 
-- **All of today's code is right here in this activity.** Type it into your script as we go and run it chunk by chunk. The skeleton has the import, the cleaning, the pivot to the wide summary table, and the regression already written — Part 10 is the one blank you fill in yourself.
-- The **Q** boxes are **things to think about**, not inline homework. Read them, talk them over, answer them in your head. They are there for your benefit — you do **not** have to type answers into the script, and they are not graded.
-- The **homework** at the bottom runs the whole workflow on a different Great Lake — that part you write, and that part *is* graded.
-- Hand in `scripts/15_ice_pivot.R`. Run it top to bottom (**Ctrl/Cmd + Shift + Enter**) first — it must run with no errors.
+-   **All of today's code is right here in this activity.** Type it into your script as we go and run it chunk by chunk. The skeleton has the import, the cleaning, the pivot to the wide summary table, and the regression already written — Part 10 is the one blank you fill in yourself.
+-   The **Q** boxes are **things to think about**, not inline homework. Read them, talk them over, answer them in your head. You do **not** type answers into the script, and they are not graded.
+-   You do **not** turn in `scripts/15_ice_pivot.R`. You turn in **only the homework**, `scripts/15_ice_pivot_homework.R` — the same workflow on a different Great Lake.
 :::
 
 ::: callout-note
@@ -103,7 +99,11 @@ ice_raw <- read.table(
 head(ice_raw)
 ```
 
-> ⚠️ **Watch out!** This file is space-separated, not comma-separated — that is why it needs `read.table()` and not `read_csv()`. The day labels (`Nov-10`…) arrive as **row names**, so `rownames_to_column()` turns them into a real `date` column.
+::: callout-warning
+## Watch out!
+
+This file is space-separated, not comma-separated — that is why it needs `read.table()` and not `read_csv()`. The day labels (`Nov-10`…) arrive as **row names**, so `rownames_to_column()` turns them into a real `date` column.
+:::
 
 ✏️ **Q1:** Why can't `read_csv()` open this file?
 
@@ -132,7 +132,11 @@ names(ice_raw)
 
 # Part 3 · Pivot from wide to long
 
-> 🔮 **Predict first:** `ice_raw` is about 209 rows × 55 columns. After `pivot_longer()` collapses every year column, how many **columns** will the result have, and roughly how many **rows**?
+::: callout-note
+## Predict first
+
+`ice_raw` is about 209 rows × 55 columns. After `pivot_longer()` collapses every year column, how many **columns** will the result have, and roughly how many **rows**?
+:::
 
 **▶ Run this:**
 
@@ -184,7 +188,11 @@ dim(ice_clean)
 head(ice_clean)
 ```
 
-> ⚠️ **Watch out!** `ymd()` will warn that about 41 dates "failed to parse". Those are `Feb-29` in years that had no February 29th. `drop_na()` removes them, which is exactly right — there was no such day.
+::: callout-warning
+## Watch out!
+
+`ymd()` will warn that about 41 dates "failed to parse". Those are `Feb-29` in years that had no February 29th. `drop_na()` removes them, which is exactly right — there was no such day.
+:::
 
 ✏️ **Q5:** Why do we subtract 1 from `year` for November and December dates?
 
@@ -216,7 +224,11 @@ head(monthly_avg)
 
 # Part 6 · Pivot back to a wide summary table
 
-> 🔮 **Predict first:** `pivot_wider()` will make one row per year and one column per month. Roughly how many **rows** (years) and **columns** (months + 1)?
+::: callout-note
+## Predict first
+
+`pivot_wider()` will make one row per year and one column per month. Roughly how many **rows** (years) and **columns** (months + 1)?
+:::
 
 **▶ Run this:**
 
@@ -234,13 +246,21 @@ ice_pivot_table <- ice_clean %>%
 ice_pivot_table
 ```
 
-> ⚠️ **Watch out!** The month columns come out in the order the months **first appear in the data**, not in calendar order — `Apr`, `Dec`, `Feb`, `Jan`… That is normal for `pivot_wider()`, and it is why long data is better for computing.
+::: callout-warning
+## Watch out!
+
+The month columns come out in the order the months **first appear in the data**, not in calendar order — `Apr`, `Dec`, `Feb`, `Jan`… That is normal for `pivot_wider()`, and it is why long data is better for computing.
+:::
 
 ✏️ **Q7:** Why is there a `Jun` column at all, and why is it almost all `NA`?
 
 ✏️ **Q8:** When would you reach for `pivot_longer()`, and when for `pivot_wider()`? One sentence each.
 
-> 💡 **Key idea:** long is for **computing** — `group_by`, `summarize`, `ggplot`. Wide is for **reading** — a table a human scans. The same data, shaped for two different audiences.
+::: callout-tip
+## Key idea
+
+long is for **computing** — `group_by`, `summarize`, `ggplot`. Wide is for **reading** — a table a human scans. The same data, shaped for two different audiences.
+:::
 
 ------------------------------------------------------------------------
 
@@ -248,7 +268,11 @@ ice_pivot_table
 
 February is usually Lake Superior's iciest month. Now that the wide table has a `Feb` column, one month's whole 50-year history is a single column — so a regression on `year` is one line of code.
 
-> 🔮 **Predict first:** is February ice cover declining, flat, or rising? Will the slope be significant at α = 0.05?
+::: callout-note
+## Predict first
+
+is February ice cover declining, flat, or rising? Will the slope be significant at α = 0.05?
+:::
 
 **▶ Run this:**
 
@@ -273,7 +297,11 @@ ice_pivot_table %>%
 
 ✏️ **Q10:** Try `Mar` and `Apr` too. Does every month have the same slope?
 
-> 💡 **Key idea:** this works because the wide table put one month in one column. Doing it month by month gets old fast — in Part 10 you flip the table back to long and get **every** month's slope in one shot.
+::: callout-tip
+## Key idea
+
+this works because the wide table put one month in one column. Doing it month by month gets old fast — in Part 10 you flip the table back to long and get **every** month's slope in one shot.
+:::
 
 ------------------------------------------------------------------------
 
@@ -353,7 +381,11 @@ ice_spaghetti_plot
 
 # Part 9 · Each winter's peak ice, and the trend in it
 
-> 🔮 **Predict first:** `slice_max()` keeps the single highest ice-cover day per year. How many **rows** will the result have?
+::: callout-note
+## Predict first
+
+`slice_max()` keeps the single highest ice-cover day per year. How many **rows** will the result have?
+:::
 
 **▶ Run this:**
 
@@ -374,7 +406,11 @@ max_ice_per_year %>%
 
 ✏️ **Q14:** Look at the **date** of each year's peak. Does it move around much from winter to winter?
 
-> 🔮 **Predict first:** over 50+ years, is maximum ice cover **declining, flat, or rising**? And given the huge year-to-year scatter, will the slope come out significant at α = 0.05?
+::: callout-note
+## Predict first
+
+over 50+ years, is maximum ice cover **declining, flat, or rising**? And given the huge year-to-year scatter, will the slope come out significant at α = 0.05?
+:::
 
 **▶ Run this:**
 
@@ -399,7 +435,11 @@ max_ice_per_year %>%
 
 ✏️ **Q16:** One sentence: is Lake Superior's peak ice cover changing, and how confident are you given the scatter?
 
-> 💡 **Key idea:** a real trend can be significant and still explain only a slice of the variation. Ice cover swings wildly with ENSO and the polar vortex; the long-term decline is a quiet signal underneath very loud year-to-year noise. Reporting the slope without the R² — or the R² without the slope — tells only half of that.
+::: callout-tip
+## Key idea
+
+a real trend can be significant and still explain only a slice of the variation. Ice cover swings wildly with ENSO and the polar vortex; the long-term decline is a quiet signal underneath very loud year-to-year noise. Reporting the slope without the R² — or the R² without the slope — tells only half of that.
+:::
 
 ------------------------------------------------------------------------
 
@@ -409,7 +449,11 @@ This is the one chunk the skeleton leaves blank — **this is where we left off 
 
 In Part 7 you ran one regression per month, by hand, one column at a time. There is a better way: flip `ice_pivot_table` back to **long** and every month's slope comes out of a single `group_by()`.
 
-> 🔮 **Predict first:** `ice_pivot_table` is about 54 rows × 9 columns. Pivot all the month columns long — how many rows before you drop the `NA`s?
+::: callout-note
+## Predict first
+
+`ice_pivot_table` is about 54 rows × 9 columns. Pivot all the month columns long — how many rows before you drop the `NA`s?
+:::
 
 **▶ Type this yourself:**
 
@@ -460,7 +504,11 @@ monthly_long %>%
 
 ✏️ **Q18:** Which month is losing ice fastest, and which slowest? Why might mid-winter change faster than the shoulder months?
 
-> 💡 **Key idea:** you went wide → long → wide → long in one script, and nothing was lost on any trip. Shape is not information; shape is just whichever form the **next** tool needs. Wide to read it, long to compute on it.
+::: callout-tip
+## Key idea
+
+you went wide → long → wide → long in one script, and nothing was lost on any trip. Shape is not information; shape is just whichever form the **next** tool needs. Wide to read it, long to compute on it.
+:::
 
 ------------------------------------------------------------------------
 
@@ -495,7 +543,11 @@ ice_monthly
 
 `floor_date()` knocks every date back to the first of its month, so every day in February 1979 becomes `1979-02-01`. That gives you one row per month, with a real date as the key to join on.
 
-> ⚠️ **Watch out!** Group on `month_date`, **not** on `year` and `month`. Remember `year` is the *season-end* year — a December belongs to the season labeled with the *next* year. `floor_date(full_date)` uses the real calendar date, which is what the weather data will be keyed on.
+::: callout-warning
+## Watch out!
+
+Group on `month_date`, **not** on `year` and `month`. Remember `year` is the *season-end* year — a December belongs to the season labeled with the *next* year. `floor_date(full_date)` uses the real calendar date, which is what the weather data will be keyed on.
+:::
 
 **▶ Run this:**
 
@@ -556,7 +608,11 @@ ice_temp_df %>%
   geom_smooth(method = "lm")
 ```
 
-> 🔮 **Predict first:** before you run the next chunk — will **last** month's temperature predict ice cover better or worse than **this** month's?
+::: callout-note
+## Predict first
+
+before you run the next chunk — will **last** month's temperature predict ice cover better or worse than **this** month's?
+:::
 
 **▶ Run this:**
 
@@ -578,15 +634,19 @@ ice_temp_df %>%
 
 ✏️ **Q23:** Say the lag model's slope in plain language: one degree colder last month buys you how much more ice this month?
 
-> 💡 **Key idea:** this is the whole arc of the course in one place. Pivot the data so it can be grouped, summarize it to the scale your question lives at, join in a second source keyed on something both tables share, then model it. The lag is the science: a lake is a big thermal flywheel, so its state today reflects the weather of weeks past, not the weather of this morning.
+::: callout-tip
+## Key idea
+
+this is the whole arc of the course in one place. Pivot the data so it can be grouped, summarize it to the scale your question lives at, join in a second source keyed on something both tables share, then model it. The lag is the science: a lake is a big thermal flywheel, so its state today reflects the weather of weeks past, not the weather of this morning.
+:::
 
 ------------------------------------------------------------------------
 
-# Homework — a different Great Lake
+# Homework — `15_ice_pivot_homework.R`
 
-*Write it at the bottom of the same script. This part **is** graded — hand in your answers as `#` comments.*
+**This is what you turn in:** `scripts/15_ice_pivot_homework.R`
 
-You built the workflow on Lake Superior. Now run it end to end on a **different** Great Lake and compare. Pick one:
+You built the workflow on Lake Superior. The homework runs it end to end on a **different** Great Lake and compares the two. Pick one:
 
 | File      | Lake     |
 |-----------|----------|
@@ -595,39 +655,22 @@ You built the workflow on Lake Superior. Now run it end to end on a **different*
 | `eri.txt` | Erie     |
 | `ont.txt` | Ontario  |
 
-Change only the file name in the URL, then repeat Parts 1 → 10. Nothing is filled in — copy your own chunks from above and change what needs changing; for most chunks that is nothing at all.
+Change only the file name in the URL — then read, pivot, fix the dates, find each winter's peak ice and its trend, and get every month's slope. Is your lake losing ice faster or slower than Superior?
 
-## H1 · Read and pivot your lake
+::: callout-important
+## How the homework file works
 
-Read it, `pivot_longer()` it, fix the Nov/Dec dates, and drop the `NA`s.
+-   **The questions are at the top**, with answer boxes. Answer in `#` comments.
+-   Below them, the code runs top to bottom in numbered sections that match today's script.
+-   **Helper code is written for you** where something is new — here, just the URL for your lake.
+-   Where it says **`YOUR CODE`**, copy the matching section from today's `scripts/15_ice_pivot.R`. For most sections nothing at all changes.
+:::
 
-✏️ **H-Q1:** Which lake did you pick?
+::: callout-important
+## Before you hand in
 
-## H2 · Peak ice per winter
-
-`slice_max()` one row per year.
-
-✏️ **H-Q2:** The lowest-peak and highest-peak winters in your lake's record.
-
-## H3 · Model the trend
-
-`lm(ice_cover ~ year)`, then plot it with a trend line.
-
-✏️ **H-Q3:** Slope (% per year), *p*, R². Significant at α = 0.05?
-
-✏️ **H-Q4:** Lake Superior's slope is about **−0.7 %/year**. Is your lake losing maximum ice **faster or slower** than Superior, and by how much?
-
-## H4 · Month by month
-
-Build the wide summary table with `pivot_wider()`, flip it back to long, and get every month's slope the way you did in Part 10.
-
-✏️ **H-Q5:** Which month is your lake losing ice fastest in? Is it the same month as Superior?
-
-## H5 · Explain it
-
-✏️ **H-Q6:** Using **your** slope, say in plain language how fast your lake is losing (or gaining) maximum ice cover, and how much total change that adds up to across the whole record.
-
-✏️ **H-Q7:** Your lake is shallower than Superior. Shallower water holds less heat. Explain in your own words how depth could make one lake's ice respond faster to the same warming than another's — and say whether your slope actually came out the way that reasoning predicts.
+**Session \> Restart R**, then run the whole file top to bottom (**Ctrl/Cmd + Shift + Enter**). It must run clean, and both plots must draw.
+:::
 
 ------------------------------------------------------------------------
 
@@ -645,9 +688,13 @@ At this point you should be able to:
 - [ ] Read a slope **and** an R² together
 - [ ] Summarize two sources to the same scale and `left_join()` them on a shared key
 
-Run your whole script top to bottom with **Ctrl/Cmd + Shift + Enter**. It must run clean.
+Run your in-class script top to bottom with **Ctrl/Cmd + Shift + Enter**. It should run clean.
 
-> 💡 **Key idea:** whatever data you pick for your final project, there is a good chance it arrives shaped like `sup.txt` — one column per year, site, or category. Recognizing that shape, and knowing `pivot_longer()` fixes it, will save you real time.
+::: callout-tip
+## Key idea
+
+whatever data you pick for your final project, there is a good chance it arrives shaped like `sup.txt` — one column per year, site, or category. Recognizing that shape, and knowing `pivot_longer()` fixes it, will save you real time.
+:::
 
 ------------------------------------------------------------------------
 

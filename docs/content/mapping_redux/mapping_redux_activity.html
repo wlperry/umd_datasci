@@ -7,7 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Bill Perry">
-<meta name="dcterms.date" content="2026-12-03">
 <meta name="description" content="Hands-on companion to the mapping redux lecture. Students download spotted lanternfly records one snapshot year at a time, facet them to put time on the map, turn the dots into a range with a convex hull and then a hex grid, watch the hull fail on the Eurasian collared-dove, map two flying squirrel species at once, and finish with an interactive ggplotly map with a period slider. Homework is the same recipe on a species they pick.">
 
 <title>Activity 21 — Mapping Redux: Ranges That Move – UMD Data Science Biology</title>
@@ -421,12 +420,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           </div>
   </div>
     
-    <div>
-    <div class="quarto-title-meta-heading">Published</div>
-    <div class="quarto-title-meta-contents">
-      <p class="date">December 3, 2026</p>
-    </div>
-  </div>
   
     
   </div>
@@ -436,8 +429,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="in-class-activity-21-ranges-that-move" class="level1">
-<h1>In-class Activity 21: Ranges That Move 🪰🕊️🐿️</h1>
 <section id="todays-objectives" class="level3">
 <h3 class="anchored">Today’s Objectives</h3>
 <ol type="1">
@@ -475,7 +466,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container callout-body">
 <ul>
 <li><strong>In-class skeleton:</strong> <a href="scripts/21_mapping_redux_skeleton.R"><code>21_mapping_redux_skeleton.R</code></a> → save it as <code>scripts/21_mapping_redux.R</code>. <strong>All of today’s code is already in it.</strong></li>
-<li><strong>Homework skeleton:</strong> <a href="scripts/21_mapping_redux_homework.R"><code>21_mapping_redux_homework.R</code></a> → save it as <code>scripts/21_mapping_redux_homework.R</code>. <strong>This one is what you turn in.</strong></li>
+<li><strong>Homework:</strong> <a href="scripts/21_mapping_redux_homework.R"><code>21_mapping_redux_homework.R</code></a> → save it under that same name. <strong>This is what you turn in.</strong></li>
 <li><strong>Data</strong> — all of these go in your <code>data/</code> folder:
 <ul>
 <li><a href="data/collared_dove_gbif.csv"><code>collared_dove_gbif.csv</code></a></li>
@@ -510,7 +501,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Parts 1–4: download year by year, stack, and facet.</p>
 </blockquote>
 </section>
-</section>
 <section id="part-1-load-up-and-download-three-snapshot-years" class="level1">
 <h1>Part 1 · Load up and download three snapshot years</h1>
 <p><strong>▶ Run this:</strong></p>
@@ -532,9 +522,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>slf_2025 <span class="ot">&lt;-</span> <span class="fu">occ_data</span>(<span class="at">scientificName =</span> <span class="st">"Lycorma delicatula"</span>, <span class="at">country =</span> <span class="st">"US"</span>,</span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>                     <span class="at">hasCoordinate =</span> <span class="cn">TRUE</span>, <span class="at">year =</span> <span class="dv">2025</span>, <span class="at">limit =</span> <span class="dv">1500</span>)<span class="sc">$</span>data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Three identical calls. <strong>Only <code>year</code> changes.</strong></p>
-<blockquote class="blockquote">
-<p>⚠️ <strong>Watch out!</strong> If a download fails — bad wifi, GBIF having a bad day — skip ahead to Part 14. There is a cached copy of all of this in your <code>data/</code> folder and the rest of the activity will work fine from it.</p>
-</blockquote>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Watch out!
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If a download fails — bad wifi, GBIF having a bad day — skip ahead to Part 14. There is a cached copy of all of this in your <code>data/</code> folder and the rest of the activity will work fine from it.</p>
+</div>
+</div>
 <p>✏️ <strong>Q1:</strong> The same <code>limit = 1500</code> is on all three calls. Is that a <em>target</em> or a <em>ceiling</em>? What do you expect 2018 to come back with, given the insect was first found in 2014?</p>
 <hr>
 </section>
@@ -558,9 +558,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>✏️ <strong>Q2:</strong> One of those three years hit the ceiling of 1,500 and one did not. Which is which, and what does that tell you about how many records exist?</p>
 <p>✏️ <strong>Q3:</strong> GBIF holds roughly <strong>21,000</strong> US lanternfly records for 2025. You have 1,500 of them. If more dots show up in the 2025 panel than the 2018 panel, does that prove there were more lanternflies?</p>
-<blockquote class="blockquote">
-<p>💡 <strong>Key idea:</strong> you cannot compare the <strong>number</strong> of dots across panels — the download caps saw to that. You <em>can</em> compare <strong>where</strong> they are. Shape, not count.</p>
-</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>you cannot compare the <strong>number</strong> of dots across panels — the download caps saw to that. You <em>can</em> compare <strong>where</strong> they are. Shape, not count.</p>
+</div>
+</div>
 <hr>
 </section>
 <section id="part-3-make-it-spatial" class="level1">
@@ -583,9 +593,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="part-4-put-time-on-the-map" class="level1">
 <h1>Part 4 · Put time on the map</h1>
-<blockquote class="blockquote">
-<p>🔮 <strong>Predict first:</strong> three panels, 2018 / 2021 / 2025. Sketch on paper what you think each one looks like before you run it.</p>
-</blockquote>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Predict first
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>three panels, 2018 / 2021 / 2025. Sketch on paper what you think each one looks like before you run it.</p>
+</div>
+</div>
 <p><strong>▶ Run this:</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One panel per snapshot year --------------------------</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
@@ -597,9 +617,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>facet_wrap(~ year)</code> is the <strong>only</strong> new line. It is the same faceting you used on penguins and on leaves — a map is just a plot.</p>
 <p>✏️ <strong>Q5:</strong> Find the 2018 cluster. That is Berks County, Pennsylvania, where the insect was first found in 2014. Which direction did it go first?</p>
 <p>✏️ <strong>Q6:</strong> Pull up a map of interstate highways in your head, or in a browser. Does the 2025 spread look like something that walked, or something that hitched a ride?</p>
-<blockquote class="blockquote">
-<p>💡 <strong>Key idea:</strong> <strong>small multiples.</strong> Everything is held constant — same basemap, same limits, same colours — except the one thing you are comparing. Side by side beats an animation, because you can <em>look</em> instead of having to <em>remember</em>.</p>
-</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>small multiples.</strong> Everything is held constant — same basemap, same limits, same colours — except the one thing you are comparing. Side by side beats an animation, because you can <em>look</em> instead of having to <em>remember</em>.</p>
+</div>
+</div>
 <hr>
 <blockquote class="blockquote">
 <h2 id="chunk-2-from-dots-to-a-range-after-lecture-chunk-2" class="anchored" data-anchor-id="part-4-put-time-on-the-map">🧩 Chunk 2 — From dots to a range <em>(after lecture Chunk 2)</em></h2>
@@ -707,9 +737,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">percent_west =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(longitude <span class="sc">&lt;</span> <span class="sc">-</span><span class="dv">100</span>), <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>✏️ <strong>Q10:</strong> The <strong>dots</strong> in panel 1 are a knot in Florida. The <strong>hull</strong> in panel 1 covers most of the country. How many records does it take to do that?</p>
 <p>✏️ <strong>Q11:</strong> The table says 4.5% of 1990s records were west of 100°W and 65% of recent ones are. The hull panels all look the same. Which of those two things is the better description of a range expansion?</p>
-<blockquote class="blockquote">
-<p>💡 <strong>Key idea:</strong> a convex hull is set <strong>only</strong> by its outermost points. Everything inside is ignored, so one escaped pet or one typo’d coordinate can redraw a continent. A hull answers <em>“how far apart are the extremes?”</em> — which is not the same question as <em>“where does this species live?”</em></p>
-</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>a convex hull is set <strong>only</strong> by its outermost points. Everything inside is ignored, so one escaped pet or one typo’d coordinate can redraw a continent. A hull answers <em>“how far apart are the extremes?”</em> — which is not the same question as <em>“where does this species live?”</em></p>
+</div>
+</div>
 <hr>
 <blockquote class="blockquote">
 <h2 id="chunk-3-hexagons-after-lecture-chunk-3" class="anchored" data-anchor-id="part-7-now-watch-the-hull-fail">🧩 Chunk 3 — Hexagons <em>(after lecture Chunk 3)</em></h2>
@@ -825,9 +865,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>✏️ <strong>Q16:</strong> The range more than doubles while the busiest cell <em>shrinks</em>. The doves did not get rarer in Miami. What are the dark cells actually a map of — and what does that make the shaded map useful for?</p>
 <p>✏️ <strong>Q14:</strong> The dove’s four hulls were four near-identical blobs. Its four occupied-hex counts are not. Same data, same four panels — why can one summary see the expansion and the other cannot?</p>
 <p>✏️ <strong>Q15:</strong> A single escaped pet dove in Oregon in 1991. What does it do to the hull? What does it do to the hex count?</p>
-<blockquote class="blockquote">
-<p>💡 <strong>Key idea:</strong> report a range as <strong>occupied cells</strong>, not hull area, whenever a stray record is possible — which is always. And shade a grid by <strong>occupancy</strong> when you mean <em>range</em>; shade it by <strong>count</strong> only when the thing you mean to show is <strong>effort</strong>.</p>
-</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>report a range as <strong>occupied cells</strong>, not hull area, whenever a stray record is possible — which is always. And shade a grid by <strong>occupancy</strong> when you mean <em>range</em>; shade it by <strong>count</strong> only when the thing you mean to show is <strong>effort</strong>.</p>
+</div>
+</div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 28%">
@@ -902,9 +952,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> species) <span class="sc">+</span></span>
 <span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span></span>
 <span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<blockquote class="blockquote">
-<p>⚠️ <strong>Watch out!</strong> <code>coord_sf()</code> crops this one to the <strong>East</strong>. The northern flying squirrel has a second population down the Pacific coast; leave the limits off and it sits way out to the left, squashing the part you care about.</p>
-</blockquote>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Watch out!
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>coord_sf()</code> crops this one to the <strong>East</strong>. The northern flying squirrel has a second population down the Pacific coast; leave the limits off and it sits way out to the left, squashing the part you care about.</p>
+</div>
+</div>
 <p>✏️ <strong>Q17:</strong> Which of the two plots lets you find the contact zone, and which lets you see each range on its own? Would you ever make both?</p>
 <p>✏️ <strong>Q18:</strong> There are about 3,400 southern records and 770 northern ones here. Is the southern squirrel four times as common, or four times as findable? (It is nocturnal, it comes to bird feeders, and it lives where more people live.)</p>
 <p>✏️ <strong>Q19:</strong> We did <strong>not</strong> slice these two by year. With 770 northern records spread over 35 years, what would the panels look like — and what would you be tempted to conclude from them?</p>
@@ -963,9 +1023,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A <strong>play button and a slider</strong> appear under the plot. <code>frame = factor(year)</code> is the only line that changed.</p>
 <p>This is three scatterplots with a slider on top — not a rendered movie — so it runs on any laptop and needs no extra packages.</p>
 <p>✏️ <strong>Q21:</strong> Compare the slider to the faceted map from Part 4. Which one makes it easier to see <em>how much</em> ground was gained between 2021 and 2025? Which one is more fun? Are those the same thing?</p>
-<blockquote class="blockquote">
-<p>💡 <strong>Key idea:</strong> interactive is for <strong>exploring</strong> — you ask it questions by hovering and zooming. Faceted small multiples are for <strong>explaining</strong> — the comparison is already made for the reader. A figure in a paper is a facet. A figure on a website can be either.</p>
-</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>interactive is for <strong>exploring</strong> — you ask it questions by hovering and zooming. Faceted small multiples are for <strong>explaining</strong> — the comparison is already made for the reader. A figure in a paper is a facet. A figure on a website can be either.</p>
+</div>
+</div>
 <hr>
 </section>
 <section id="part-14-if-there-is-time-was-your-download-honest" class="level1">
@@ -990,7 +1060,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="homework-a-species-that-moves-of-your-own" class="level1">
 <h1>Homework — a species that moves, of your own</h1>
-<p><strong>Open <a href="scripts/21_mapping_redux_homework.R"><code>21_mapping_redux_homework.R</code></a>.</strong> That file — not today’s script — is what you turn in.</p>
+<p><strong>This is what you turn in:</strong> <code>scripts/21_mapping_redux_homework.R</code></p>
+<p><strong>Open <a href="scripts/21_mapping_redux_homework.R"><code>21_mapping_redux_homework.R</code></a>.</strong> That file — not today’s script — is what you hand in.</p>
 <p>Pick <strong>one species</strong> and run today’s recipe on it across time:</p>
 <ol type="1">
 <li>Use a cached file — <strong>Virginia opossum</strong> or <strong>giant swallowtail</strong> — or download your own species one year at a time</li>
@@ -1001,7 +1072,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Say which of those two numbers you believe, and why</li>
 <li>Then the hard one: <strong>is your species moving, or are there just more people with phones?</strong></li>
 </ol>
-<p>Everything you need is in the homework skeleton, with the lanternfly and dove code sitting right there as worked examples. <strong>All the graded questions are in one block at the top of the file</strong> — answer them there as <code>#</code> comments.</p>
+<p>Everything you need is in the homework file, with the lanternfly and dove code sitting right there as worked examples. <strong>All the graded questions are in one block at the top of the file</strong> — answer them there as <code>#</code> comments.</p>
 <hr>
 </section>
 <section id="review-and-checkpoint" class="level1">
@@ -1020,9 +1091,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><label><input type="checkbox">Map two species at once with <code>color = species</code>, overlaid and faceted</label></li>
 <li><label><input type="checkbox">Hand a ggplot to <code>ggplotly()</code>, add hover <code>text</code>, and add a <code>frame</code> slider</label></li>
 </ul>
-<blockquote class="blockquote">
-<p>💡 <strong>Key idea:</strong> the dots were never the range. Every map you made today was a <strong>claim</strong> about what the dots mean — and the whole skill is knowing which claims your data can carry.</p>
-</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>the dots were never the range. Every map you made today was a <strong>claim</strong> about what the dots mean — and the whole skill is knowing which claims your data can carry.</p>
+</div>
+</div>
 <hr>
 <p><em>End of Activity 21.</em></p>
 
@@ -1037,7 +1118,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 //  * RevealJS decks (*.slides.html) REPLACE the current page when followed as a
 //    normal link, which throws away the site sidebar/nav. Open them in a new
 //    tab instead, so closing the tab lands you back where you were.
-//  * MS Word (.docx) / PowerPoint (.pptx) links should just download the file
+//  * MS Word (.docx) links should just download the file
 //    without navigating the main window away. The `download` attribute forces
 //    that (these are same-origin files on the published site).
 (function () {
@@ -1052,7 +1133,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       if (isSlides(href)) {
         a.target = "_blank";
         a.rel = "noopener";
-      } else if (/\.(docx|pptx)($|[?#])/i.test(href)) {
+      } else if (/\.docx($|[?#])/i.test(href)) {
         a.setAttribute("download", "");
       }
     });

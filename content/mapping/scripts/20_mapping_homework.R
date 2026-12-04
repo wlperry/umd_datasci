@@ -31,61 +31,61 @@
 # ANSWERS - every graded question, in one place
 # ==========================================================
 
-# H-Q1. (section H1) What species did you pick, common AND
+# QB1. (section H1) What species did you pick, common AND
 #       scientific name, and why that one?
 # ANSWER:
 #
 #
-# H-Q2. (section H1 - answer BEFORE you download anything)
+# QB2. (section H1 - answer BEFORE you download anything)
 #       Where in the US do you expect it to be? Name the
 #       regions, and say why.
 # ANSWER:
 #
 #
-# H-Q3. (section H3) How many records does GBIF hold for
+# QB3. (section H3) How many records does GBIF hold for
 #       your species in the US, and how many did you
 #       actually download?
 # ANSWER:
 #
 #
-# H-Q4. (section H3) What years did your records come from?
+# QB4. (section H3) What years did your records come from?
 #       Is that the whole history, or a slice off one end?
 # ANSWER:
 #
 #
-# H-Q5. (section H4) Which state has the most records for
+# QB5. (section H4) Which state has the most records for
 #       your species?
 # ANSWER:
 #
 #
-# H-Q6. (section H5) Compare the US map to your H-Q2
+# QB6. (section H5) Compare the US map to your QB2
 #       prediction. What did you get right, and what
 #       surprised you? (If you tightened the coord_sf()
 #       limits to the lower 48, say so here.)
 # ANSWER:
 #
 #
-# H-Q7. (section H6) Which scale did you pick - the whole
+# QB7. (section H6) Which scale did you pick - the whole
 #       world, or one state - and which one? What does that
 #       map show that the US map did not? Did the number of
 #       records or the years change?
 # ANSWER:
 #
 #
-# H-Q8. (section H7) Zoom in on your densest cluster. Do the
+# QB8. (section H7) Zoom in on your densest cluster. Do the
 #       points sit in habitat that makes sense, or do they
 #       trace roads, towns, parks, and trailheads?
 # ANSWER:
 #
 #
-# H-Q9. (section H7) Sampling effort: name ONE concrete
+# QB9. (section H7) Sampling effort: name ONE concrete
 #       reason your map might show a pattern that is about
 #       PEOPLE rather than about your species - and say how
 #       you would check it.
 # ANSWER:
 #
 #
-# H-Q10. Three or four sentences, as if captioning your US
+# QB10. Three or four sentences, as if captioning your US
 #        map for a report: what it shows, how many records
 #        it is built on, what years they cover, and one
 #        honest limitation.
@@ -109,7 +109,7 @@ invisible(NULL)
 
 
 # ---- H1 Pick your species --------------------------------
-# -> then answer H-Q1 and H-Q2 at the top, BEFORE you
+# -> then answer QB1 and QB2 at the top, BEFORE you
 #    download anything.
 #
 # You need the SCIENTIFIC name. GBIF will not take a common
@@ -159,7 +159,7 @@ invisible(NULL)
 
 
 # ---- H3 What did you actually get? -----------------------
-# -> then answer H-Q3 and H-Q4 at the top.
+# -> then answer QB3 and QB4 at the top.
 #
 # Section 5 in class. How many records exist, versus how
 # many you pulled, and from when.
@@ -174,7 +174,7 @@ invisible(NULL)
 
 
 # ---- H4 Trim it and make it spatial ----------------------
-# -> then answer H-Q5 at the top.
+# -> then answer QB5 at the top.
 #
 # In class:
 #   moose_df <- moose_raw %>%
@@ -196,7 +196,7 @@ invisible(NULL)
 
 
 # ---- H5 Map it on the US basemap -------------------------
-# -> then answer H-Q6 at the top.
+# -> then answer QB6 at the top.
 #
 # In class (the Alaska-included basemap and the crop):
 #   usa_sf <- st_as_sf(
@@ -212,7 +212,7 @@ invisible(NULL)
 #
 # Pick your own point color. If your species has no Alaska
 # records you may tighten the coord_sf() limits to the lower
-# 48 - say so in H-Q6 if you do.
+# 48 - say so in QB6 if you do.
 
 # YOUR CODE:
 
@@ -230,7 +230,7 @@ invisible(NULL)
 
 
 # ---- H6 Change the scale: the world, OR one state --------
-# -> then answer H-Q7 at the top.
+# -> then answer QB7 at the top.
 #
 # Pick ONE. Remember it is two knobs: the DOWNLOAD and the
 # BASEMAP. Change both or they will not match.
@@ -296,7 +296,7 @@ invisible(NULL)
 
 
 # ---- H7 Make it live -------------------------------------
-# -> then answer H-Q8 and H-Q9 at the top. H-Q10 is the
+# -> then answer QB8 and QB9 at the top. QB10 is the
 #    write-up - do it last.
 #
 # In class:

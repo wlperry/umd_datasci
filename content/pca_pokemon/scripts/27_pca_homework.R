@@ -31,7 +31,7 @@
 # ==========================================================
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q1. (section 5) Which pair of stats has the strongest
+# QB1. (section 5) Which pair of stats has the strongest
 #       correlation in Gen 1? Is it the same pair as for
 #       all 1,025 (defense & sp_defense, 0.50)?
 # ANSWER:
@@ -39,35 +39,35 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q2. (section 8) What % does PC1 hold in Gen 1? PC2?
+# QB2. (section 8) What % does PC1 hold in Gen 1? PC2?
 #       PC1 + PC2? Is PC1 bigger or smaller than in class?
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q3. (section 9) Looking at your scree plot, how many
+# QB3. (section 9) Looking at your scree plot, how many
 #       PCs would you keep, and why?
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q4. (section 10) Are all six PC1 loadings the same
+# QB4. (section 10) Are all six PC1 loadings the same
 #       sign? Is PC1 still an "overall power" axis?
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q5. (section 11) Name the top 3 and bottom 3 Pokemon on
+# QB5. (section 11) Name the top 3 and bottom 3 Pokemon on
 #       PC1. Do they make sense as strongest and weakest?
 # ANSWER:
 #
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q6. (section 12) Give the mean PC1 for legendaries and
+# QB6. (section 12) Give the mean PC1 for legendaries and
 #       how many there are. In class there were 71. Which
 #       gap do you trust more, and why?
 # ANSWER:
@@ -75,7 +75,7 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q7. (section 13) Hover over your plot. Pick ONE Pokemon
+# QB7. (section 13) Hover over your plot. Pick ONE Pokemon
 #       whose position surprised you. Where is it, and what
 #       in its stats explains it? (Look it up in pokemon.)
 # ANSWER:
@@ -83,7 +83,7 @@
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
 
 # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q8. Three or four sentences: what you did, how much PC1
+# QB8. Three or four sentences: what you did, how much PC1
 #       and PC2 hold, what PC1 means and your evidence
 #       (name real Pokemon). Does Gen 1 tell the same story
 #       as all 1,025? No p-values - nothing was tested.
@@ -131,7 +131,7 @@ invisible(NULL)
 
 
 # ---- 5 Correlation table ---------------------------------
-# YOUR CODE (copy section 5 from class):  -> H-Q1
+# YOUR CODE (copy section 5 from class):  -> QB1
 
 
 
@@ -139,7 +139,7 @@ invisible(NULL)
 
 
 # ---- 8 Run the PCA, and summary() ------------------------
-# YOUR CODE (copy section 8 from class):  -> H-Q2
+# YOUR CODE (copy section 8 from class):  -> QB2
 
 
 
@@ -155,7 +155,7 @@ var_df <- tibble(
 
 var_df
 
-# YOUR CODE - the ggplot() bar chart from class:  -> H-Q3
+# YOUR CODE - the ggplot() bar chart from class:  -> QB3
 
 
 
@@ -163,7 +163,7 @@ invisible(NULL)
 
 
 # ---- 10 Loadings -----------------------------------------
-# YOUR CODE (copy section 10 from class):  -> H-Q4
+# YOUR CODE (copy section 10 from class):  -> QB4
 
 
 
@@ -171,7 +171,7 @@ invisible(NULL)
 
 
 # ---- 11 Scores, top and bottom of PC1 --------------------
-# YOUR CODE (copy section 11 from class):  -> H-Q5
+# YOUR CODE (copy section 11 from class):  -> QB5
 
 
 
@@ -179,7 +179,7 @@ invisible(NULL)
 
 
 # ---- 12 Mean PC1 for each status -------------------------
-# YOUR CODE (copy section 12 from class):  -> H-Q6
+# YOUR CODE (copy section 12 from class):  -> QB6
 
 
 
@@ -187,7 +187,7 @@ invisible(NULL)
 
 
 # ---- 13 The hover plot -----------------------------------
-# YOUR CODE (copy section 13 from class):  -> H-Q7
+# YOUR CODE (copy section 13 from class):  -> QB7
 
 
 

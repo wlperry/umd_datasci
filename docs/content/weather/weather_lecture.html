@@ -7,10 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Bill Perry">
-<meta name="dcterms.date" content="2026-12-03">
 <meta name="description" content="Download real weather station data from inside R, summarize it to yearly means, and use lm() to estimate a warming rate in degrees per decade — for Duluth, for each season, and for a city you choose.">
 
-<title>Lecture 12 — Real Climate Data in R – UMD Data Science Biology</title>
+<title>Lecture 12 — Weather Data &amp; Regressions – UMD Data Science Biology</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -150,13 +149,13 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../css/main.css">
 <link rel="stylesheet" href="../../css/site.css">
-<meta property="og:title" content="Lecture 12 — Real Climate Data in R – UMD Data Science Biology">
+<meta property="og:title" content="Lecture 12 — Weather Data &amp; Regressions – UMD Data Science Biology">
 <meta property="og:description" content="Download real weather station data from inside R, summarize it to yearly means, and use lm() to estimate a warming rate in degrees per decade — for Duluth, for each season, and for a city you choose.">
-<meta property="og:image" content="https://wlperry.github.io/umd_datasci/content/weather/weather_lecture_files/figure-revealjs/raw-plot-12-1.png">
+<meta property="og:image" content="https://wlperry.github.io/umd_datasci/content/weather/weather_lecture_files/figure-html/raw-plot-12-1.png">
 <meta property="og:site_name" content="UMD Data Science Biology">
-<meta property="og:image:alt" content="Scatter plot of daily mean temperature in Duluth from 1948 to 2024. The points overlap into a dense band about 60 degrees tall, driven entirely by the seasonal cycle, with no visible long-term trend.">
-<meta property="og:image:height" content="240">
-<meta property="og:image:width" content="480">
+<meta property="og:image:alt" content="Scatter plot of daily mean temperature in Duluth from 1948 to 2025. The points overlap into a dense band about 60 degrees tall, driven entirely by the seasonal cycle, with no visible long-term trend.">
+<meta property="og:image:height" content="480">
+<meta property="og:image:width" content="960">
 </head>
 
 <body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -338,7 +337,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item">Lecture 12 — Real Climate Data in R</li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item">Lecture 12 — Weather Data &amp; Regressions</li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -418,14 +417,14 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-    <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="weather_lecture.slides.html"><i class="bi bi-file-slides"></i>RevealJS</a></li><li><a href="weather_lecture.docx"><i class="bi bi-file-word"></i>MS Word</a></li><li><a href="weather_lecture.pptx"><i class="bi bi-file-slides"></i>Powerpoint</a></li></ul></div></div>
+    <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="weather_lecture.slides.html"><i class="bi bi-file-slides"></i>RevealJS</a></li><li><a href="weather_lecture.docx"><i class="bi bi-file-word"></i>MS Word</a></li></ul></div></div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Lecture 12 — Real Climate Data in R</h1>
+<h1 class="title">Lecture 12 — Weather Data &amp; Regressions</h1>
 <p class="subtitle lead">How fast is your city warming? (regression on time)</p>
   <div class="quarto-categories">
     <div class="quarto-category">tidyverse</div>
@@ -449,12 +448,6 @@ window.Quarto = {
           </div>
   </div>
     
-    <div>
-    <div class="quarto-title-meta-heading">Published</div>
-    <div class="quarto-title-meta-contents">
-      <p class="date">December 3, 2026</p>
-    </div>
-  </div>
   
     
   </div>
@@ -722,8 +715,8 @@ Important
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nasapower) <span class="co"># NASA data by lat/long - another source</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Download the whole Duluth record, 1948-2025 ----------</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>duluth_df <span class="ot">&lt;-</span> <span class="fu">get_GSOD</span>(<span class="at">years =</span> <span class="dv">1948</span><span class="sc">:</span><span class="dv">2025</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Download the Duluth record, skipping the 1965-72 gap -</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>duluth_df <span class="ot">&lt;-</span> <span class="fu">get_GSOD</span>(<span class="at">years =</span> <span class="fu">c</span>(<span class="dv">1948</span><span class="sc">:</span><span class="dv">1964</span>, <span class="dv">1973</span><span class="sc">:</span><span class="dv">2025</span>),</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">station =</span> <span class="st">"727450-14913"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -731,9 +724,9 @@ Important
 <ul>
 <li><code>get_GSOD()</code> takes <strong>years</strong> and a <strong>station</strong> and goes and gets the data
 <ul>
-<li><code>get_GSOD()</code> takes a <strong>year range</strong> and a <strong>station</strong></li>
-<li><code>1948:2025</code> is a vector — “every year in this range”</li>
-<li>years NOAA doesn’t have are <strong>skipped</strong>, so you get <strong>70</strong>, not 78</li>
+<li><code>1948:1964</code> is a vector — “every year in this range”</li>
+<li><code>c()</code> glues <strong>two ranges</strong> together around <strong>1965–1972</strong>, which NOAA doesn’t have</li>
+<li>ask for a missing year and the whole download <strong>fails</strong></li>
 <li>it takes a minute; 70 years of daily data is a lot</li>
 </ul></li>
 <li><strong><code>clean_names()</code> is the important habit here</strong>
@@ -771,7 +764,8 @@ Tip
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(duluth_df)[<span class="dv">13</span><span class="sc">:</span><span class="dv">18</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] "yearmoda" "year"     "month"    "day"      "yday"     "temp"    </code></pre>
+<pre><code>[1] "yearmoda" "year"     "month"    "day"      "yday"    
+[6] "temp"    </code></pre>
 </div>
 </div>
 </div><div class="column" style="width:45%;">
@@ -854,7 +848,7 @@ Tip
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="weather_lecture_files/figure-revealjs/raw-plot-12-1.png" class="img-fluid figure-img" alt="Scatter plot of daily mean temperature in Duluth from 1948 to 2024. The points overlap into a dense band about 60 degrees tall, driven entirely by the seasonal cycle, with no visible long-term trend."></p>
+<p><img src="weather_lecture_files/figure-html/raw-plot-12-1.png" class="img-fluid figure-img" alt="Scatter plot of daily mean temperature in Duluth from 1948 to 2025. The points overlap into a dense band about 60 degrees tall, driven entirely by the seasonal cycle, with no visible long-term trend." width="480"></p>
 </figure>
 </div>
 </div>
@@ -926,7 +920,7 @@ Note
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="weather_lecture_files/figure-revealjs/yearly-plot-12-1.png" class="img-fluid figure-img" alt="Scatter plot of Duluth annual mean temperature against year from 1948 to 2024 with a fitted straight regression line sloping clearly upward from about 3.3 to about 5.3 degrees Celsius."></p>
+<p><img src="weather_lecture_files/figure-html/yearly-plot-12-1.png" class="img-fluid figure-img" alt="Scatter plot of Duluth annual mean temperature against year from 1948 to 2025 with a fitted straight regression line sloping clearly upward from about 3.3 to about 5.3 degrees Celsius." width="480"></p>
 </figure>
 </div>
 </div>
@@ -1195,7 +1189,7 @@ Important
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="weather_lecture_files/figure-revealjs/season-plot-12-1.png" class="img-fluid figure-img" alt="Scatter plot of Duluth seasonal mean temperature against year with points colored by season. Summer points sit near 18 degrees Celsius and winter points near minus 11, each with its own upward-sloping fitted line; the winter line is visibly steeper."></p>
+<p><img src="weather_lecture_files/figure-html/season-plot-12-1.png" class="img-fluid figure-img" alt="Scatter plot of Duluth seasonal mean temperature against year with points colored by season. Summer points sit near 18 degrees Celsius and winter points near minus 11, each with its own upward-sloping fitted line; the winter line is visibly steeper." width="480"></p>
 </figure>
 </div>
 </div>
@@ -1397,7 +1391,7 @@ F-statistic: 11.43 on 1 and 68 DF,  p-value: 0.001202</code></pre>
 <ul>
 <li>Australia <strong>151</strong> long-record stations, India 138, Brazil 49, Kenya 19</li>
 </ul></li>
-<li><strong><code>stnid</code></strong> goes into <code>get_GSOD()</code>; <code>begin_year</code> tells you where to start</li>
+<li><strong><code>stnid</code></strong> goes into <code>get_GSOD()</code>; start at <strong>1973</strong> — one missing year and the download <strong>fails</strong></li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1420,8 +1414,8 @@ Note
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Your city, from the SAME package -------------</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>city_df <span class="ot">&lt;-</span> <span class="fu">get_GSOD</span>(<span class="at">years =</span> <span class="dv">1966</span><span class="sc">:</span><span class="dv">2025</span>,</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">station =</span> <span class="st">"959360-99999"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>city_df <span class="ot">&lt;-</span> <span class="fu">get_GSOD</span>(<span class="at">years =</span> <span class="dv">1973</span><span class="sc">:</span><span class="dv">2025</span>,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">station =</span> <span class="st">"947670-99999"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clean_names</span>()</span>
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(city_df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1452,7 +1446,7 @@ Note
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The ONLY thing that changes ------------------</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>station <span class="ot">=</span> <span class="st">"959360-99999"</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>station <span class="ot">=</span> <span class="st">"947670-99999"</span></span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Everything below is identical ----------------</span></span>
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>city_year_df <span class="ot">&lt;-</span> city_df <span class="sc">%&gt;%</span></span>
@@ -1652,7 +1646,7 @@ Note
 <li><code>lm(temp ~ year)</code>, <code>lm(temp ~ year * station)</code></li>
 </ul>
 </div><div class="column" style="width:42%;">
-<p><strong>Hand in:</strong> your finished activity script, plus the homework — your own city’s warming rate and how it compares with Duluth’s.</p>
+<p><strong>Hand in:</strong> only the homework script, <code>12_weather_homework.R</code> — your own city’s warming rate and how it compares with Duluth’s.</p>
 <p><strong>References:</strong></p>
 <ul>
 <li>📖 R4DS Ch. 3 — Data transformation</li>
@@ -1667,6 +1661,14 @@ Note
 </ul>
 </div>
 </div>
+</section>
+<section id="your-turn-activity-12" class="level1">
+<h1>Your Turn: Activity 12</h1>
+<div class="activitybanner">
+<p><strong>🛑 Activity 12 — Weather Data &amp; Regressions</strong></p>
+<p><a href="../../content/weather/weather_activity.html">Open the activity page →</a></p>
+<p>The skeleton script and the homework script are linked at the top of that page.</p>
+</div>
 
 
 </section>
@@ -1679,7 +1681,7 @@ Note
 //  * RevealJS decks (*.slides.html) REPLACE the current page when followed as a
 //    normal link, which throws away the site sidebar/nav. Open them in a new
 //    tab instead, so closing the tab lands you back where you were.
-//  * MS Word (.docx) / PowerPoint (.pptx) links should just download the file
+//  * MS Word (.docx) links should just download the file
 //    without navigating the main window away. The `download` attribute forces
 //    that (these are same-origin files on the published site).
 (function () {
@@ -1694,7 +1696,7 @@ Note
       if (isSlides(href)) {
         a.target = "_blank";
         a.rel = "noopener";
-      } else if (/\.(docx|pptx)($|[?#])/i.test(href)) {
+      } else if (/\.docx($|[?#])/i.test(href)) {
         a.setAttribute("download", "");
       }
     });
@@ -1723,44 +1725,6 @@ Note
   });
 })();
 </script>
-
-<script>
-  // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-  // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-  // slide changes (different for each slide format).
-  (function () {
-    // dispatch for htmlwidgets
-    function fireSlideEnter() {
-      const event = window.document.createEvent("Event");
-      event.initEvent("slideenter", true, true);
-      window.document.dispatchEvent(event);
-    }
-
-    function fireSlideChanged(previousSlide, currentSlide) {
-      fireSlideEnter();
-
-      // dispatch for shiny
-      if (window.jQuery) {
-        if (previousSlide) {
-          window.jQuery(previousSlide).trigger("hidden");
-        }
-        if (currentSlide) {
-          window.jQuery(currentSlide).trigger("shown");
-        }
-      }
-    }
-
-    // hookup for slidy
-    if (window.w3c_slidy) {
-      window.w3c_slidy.add_observer(function (slide_num) {
-        // slide_num starts at position 1
-        fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-      });
-    }
-
-  })();
-</script>
-
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

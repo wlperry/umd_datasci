@@ -1,9 +1,7 @@
 ---
-title: "Lecture 12 — Real Climate Data in R"
+title: "Lecture 12 — Weather Data & Regressions"
 subtitle: "How fast is your city warming? (regression on time)"
 author: "Bill Perry"
-date: today
-
 # --- Fields the SITE reads for ordering / listings / homepage ---
 # These are the ONLY things you need to edit to move this lecture around.
 # The folder name and filename never have to change.
@@ -37,12 +35,6 @@ format:
     code-overflow: wrap
     highlight-style: github
   docx: default
-  pptx:
-    reference-doc: ../../ms_templates/umd_slides.pptx
-    embed-resources: true
-    fig-width: 6.5
-    fig-height: 4
-    fig-dpi: 300
 execute:
   echo: true
   warning: false
@@ -238,8 +230,8 @@ library(nasapower) # NASA data by lat/long - another source
 ```
 
 ```{r get-duluth-12}
-# Download the whole Duluth record, 1948-2025 ----------
-duluth_df <- get_GSOD(years = 1948:2025,
+# Download the Duluth record, skipping the 1965-72 gap -
+duluth_df <- get_GSOD(years = c(1948:1964, 1973:2025),
                       station = "727450-14913") %>%
   clean_names()
 ```
@@ -247,9 +239,9 @@ duluth_df <- get_GSOD(years = 1948:2025,
 
 :::: {.column width="45%"}
 - `get_GSOD()` takes **years** and a **station** and goes and gets the data
-  - `get_GSOD()` takes a **year range** and a **station**
-  - `1948:2025` is a vector — "every year in this range"
-  - years NOAA doesn't have are **skipped**, so you get **70**, not 78
+  - `1948:1964` is a vector — "every year in this range"
+  - `c()` glues **two ranges** together around **1965–1972**, which NOAA doesn't have
+  - ask for a missing year and the whole download **fails**
   - it takes a minute; 70 years of daily data is a lot
 - **`clean_names()` is the important habit here**
   - NOAA ships columns as `TEMP`, `YEARMODA`, `MXSPD`
@@ -319,7 +311,7 @@ Trim early. Every later line is easier to read when the data frame has 5 columns
 ```{r raw-plot-12}
 #| fig-format: png
 #| fig-height: 2.5
-#| fig-alt: "Scatter plot of daily mean temperature in Duluth from 1948 to 2024. The points overlap into a dense band about 60 degrees tall, driven entirely by the seasonal cycle, with no visible long-term trend."
+#| fig-alt: "Scatter plot of daily mean temperature in Duluth from 1948 to 2025. The points overlap into a dense band about 60 degrees tall, driven entirely by the seasonal cycle, with no visible long-term trend."
 # Every single daily temperature -----------------------
 raw_temp_plot <- dlh_df %>%
   ggplot(aes(x = yearmoda, y = temp)) +
@@ -370,7 +362,7 @@ Reusing the name `temp` on the left means every line below keeps working — the
 ```{r yearly-plot-12}
 #| fig-format: png
 #| fig-height: 2.7
-#| fig-alt: "Scatter plot of Duluth annual mean temperature against year from 1948 to 2024 with a fitted straight regression line sloping clearly upward from about 3.3 to about 5.3 degrees Celsius."
+#| fig-alt: "Scatter plot of Duluth annual mean temperature against year from 1948 to 2025 with a fitted straight regression line sloping clearly upward from about 3.3 to about 5.3 degrees Celsius."
 # Yearly means with the regression line ----------------
 yearly_temp_plot <- dlh_year_df %>%
   ggplot(aes(x = year, y = temp)) +
@@ -691,7 +683,7 @@ head(stations_df, 3)
 - `GSODR` ships a table of **every station on Earth** with the years each covers
 - Put your country in the filter, **in CAPITALS**
   - Australia **151** long-record stations, India 138, Brazil 49, Kenya 19
-- **`stnid`** goes into `get_GSOD()`; `begin_year` tells you where to start
+- **`stnid`** goes into `get_GSOD()`; start at **1973** — one missing year and the download **fails**
 
 ::: callout-note
 This is the route with the **longest records** — some reach back to the **1930s**. The cost is gaps, like Duluth's.
@@ -705,8 +697,8 @@ This is the route with the **longest records** — some reach back to the **1930
 ::: {.column width="55%"}
 ``` r
 # Your city, from the SAME package -------------
-city_df <- get_GSOD(years = 1966:2025,
-                    station = "959360-99999") %>%
+city_df <- get_GSOD(years = 1973:2025,
+                    station = "947670-99999") %>%
   clean_names()
 
 dim(city_df)
@@ -733,7 +725,7 @@ dim(city_df)
 ::: {.column width="55%"}
 ``` r
 # The ONLY thing that changes ------------------
-station = "959360-99999"
+station = "947670-99999"
 
 # Everything below is identical ----------------
 city_year_df <- city_df %>%
@@ -894,7 +886,7 @@ Your city's slope = `year` **+** `year:stationmy_city`
 :::
 
 ::: {.column width="42%"}
-**Hand in:** your finished activity script, plus the homework — your own city's warming rate and how it compares with Duluth's.
+**Hand in:** only the homework script, `12_weather_homework.R` — your own city's warming rate and how it compares with Duluth's.
 
 **References:**
 
@@ -909,3 +901,13 @@ Your city's slope = `year` **+** `year:stationmy_city`
 - Download → clean → summarize → plot → model → report
 :::
 :::::
+
+# Your Turn: Activity 12
+
+::: {.activitybanner}
+**🛑 Activity 12 — Weather Data & Regressions**
+
+[Open the activity page →](weather_activity.qmd)
+
+The skeleton script and the homework script are linked at the top of that page.
+:::

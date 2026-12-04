@@ -1,17 +1,16 @@
 ---
 order: 19
 week: 10
-title: "Activity 19 — Joins: Combining Two Fisher Monitoring Tables"
+title: "Activity 19 — Joins: Fishers & the Weasel Family"
 subtitle: "Keys, mutating joins, and filtering joins on a fisher reintroduction dataset"
 author: "Bill Perry"
-date: today
-
 type: activity
 description: >
   Hands-on companion to the joins lecture. Students combine a table of released
   fishers (fisher_individuals.csv) with a table of field capture/collar events
   (fisher_captures.csv) using left/inner/full joins and semi/anti joins, and
-  build one analysis-ready table. Students hand in the finished script.
+  build one analysis-ready table. Homework summarizes it and joins on a
+  small table of the student's own.
 categories: [joins, tidyverse, wrangling, mustelids]
 
 format:
@@ -22,8 +21,6 @@ execute:
   warning: false
   message: false
 ---
-
-# In-class Activity 19: Two Fisher Tables into One
 
 ::: callout-note
 ## About the data (constructed for teaching)
@@ -48,19 +45,19 @@ translocations, but the numbers are invented. Use them to learn joins.
 ::: callout-tip
 ## 📂 Files for today
 
-- **Skeleton script:** [`19_joins_skeleton.R`](scripts/19_joins_skeleton.R) → save it as `scripts/19_joins.R`.
-- **Two data files**, both in your `data/` folder:
-  - [`fisher_individuals.csv`](data/fisher_individuals.csv) — one row per **released** fisher: `sex`, `age_class`, `source`, `site` (release site), `release_date`. Keyed by `fisher_id`.
-  - [`fisher_captures.csv`](data/fisher_captures.csv) — one row per **capture event**: `capture_date`, `site` (capture site), `mass_kg`, `collar_id`. Keyed by `animal_id`.
+-   **In-class skeleton:** [`19_joins_skeleton.R`](scripts/19_joins_skeleton.R) → save it as `scripts/19_joins.R`
+-   **Homework:** [`19_joins_homework.R`](scripts/19_joins_homework.R) → save it under that same name. **This is what you turn in.**
+-   **Data:** two files → your `data/` folder. Class and homework both use them.
+    -   [`fisher_individuals.csv`](data/fisher_individuals.csv) — one row per **released** fisher: `sex`, `age_class`, `source`, `site` (release site), `release_date`. Keyed by `fisher_id`.
+    -   [`fisher_captures.csv`](data/fisher_captures.csv) — one row per **capture event**: `capture_date`, `site` (capture site), `mass_kg`, `collar_id`. Keyed by `animal_id`.
 :::
 
 ::: callout-important
 ## What you hand in
 
-- **All of today's code is right here in this activity.** Type it into your script as we go and run it chunk by chunk. The skeleton has everything through Part 10 already written — Part 11 is the one blank you fill in yourself.
-- The **Q** boxes are **things to think about**, not inline homework. Read them, talk them over, answer them in your head. They are there for your benefit — you do **not** have to type answers into the script, and they are not graded.
-- The **homework** at the bottom brings in a small table of your own — that part you write, and that part *is* graded.
-- Hand in `scripts/19_joins.R`. Run it top to bottom (**Ctrl/Cmd + Shift + Enter**) first — it must run with no errors.
+-   **All of today's code is right here in this activity.** Type it into your script as we go and run it chunk by chunk. The skeleton has everything through Part 10 already written — Part 11 is the one blank you fill in yourself.
+-   The **Q** boxes are **things to think about**, not inline homework. Read them, talk them over, answer them in your head. You do **not** type answers into the script, and they are not graded.
+-   You do **not** turn in `scripts/19_joins.R`. You turn in **only the homework**, `scripts/19_joins_homework.R`.
 :::
 
 ::: callout-note
@@ -150,13 +147,21 @@ n_distinct(individuals_df$fisher_id)
 n_distinct(captures_df$animal_id)   # includes "UNK" — unmarked animals
 ```
 
-> ⚠️ **Watch out!** A join silently fails to match when the keys differ in **type** (text vs. number), **case**, or **format**. It does not error — it just hands you a column full of `NA`. Clean the key first, every time.
+::: callout-warning
+## Watch out!
+
+A join silently fails to match when the keys differ in **type** (text vs. number), **case**, or **format**. It does not error — it just hands you a column full of `NA`. Clean the key first, every time.
+:::
 
 ✏️ **Q4:** `animal_id` is stored as `f07` but `fisher_id` is `F07`. Why must you fix the case **before** joining? What would a join have produced if you had not?
 
 ✏️ **Q5:** One value of `animal_id` is not a fisher ID at all. What is it, and what does it mean about those capture events?
 
-> 💡 **Key idea:** a key has to be **unique** in the lookup table and the **same type and format** in both. Almost every failed join is one of those two things.
+::: callout-tip
+## Key idea
+
+a key has to be **unique** in the lookup table and the **same type and format** in both. Almost every failed join is one of those two things.
+:::
 
 ------------------------------------------------------------------------
 
@@ -166,7 +171,11 @@ n_distinct(captures_df$animal_id)   # includes "UNK" — unmarked animals
 
 # Part 4 · The left join
 
-> 🔮 **Predict first:** you want to keep **every capture event** and attach who the animal is. How many rows will the result have, and roughly how many will have a missing `sex`?
+::: callout-note
+## Predict first
+
+you want to keep **every capture event** and attach who the animal is. How many rows will the result have, and roughly how many will have a missing `sex`?
+:::
 
 **▶ Run this:**
 
@@ -206,7 +215,11 @@ captures_df %>%
 
 # Part 6 · Run all three joins
 
-> 🔮 **Predict first:** rank these three by row count, most to fewest: `inner_join`, `left_join`, `full_join`.
+::: callout-note
+## Predict first
+
+rank these three by row count, most to fewest: `inner_join`, `left_join`, `full_join`.
+:::
 
 **▶ Run this:**
 
@@ -243,7 +256,11 @@ Storing the key in a variable means you type it once and all three joins are gua
 
 ✏️ **Q9:** You want **every capture event** for a survival analysis, even of unmarked animals. Which join, and why?
 
-> 💡 **Key idea:** decide which rows you cannot afford to lose **first**, then pick the join. An unmarked-animal capture is still a capture, so an event-level analysis calls for `left_join` with captures on the left — not `inner_join`.
+::: callout-tip
+## Key idea
+
+decide which rows you cannot afford to lose **first**, then pick the join. An unmarked-animal capture is still a capture, so an event-level analysis calls for `left_join` with captures on the left — not `inner_join`.
+:::
 
 ------------------------------------------------------------------------
 
@@ -253,9 +270,12 @@ Storing the key in a variable means you type it once and all three joins are gua
 
 # Part 9 · `anti_join()` — what's missing
 
-> 🔮 **Predict first, two ways:**
-> (a) how many **capture events** have no matching individual?
-> (b) how many **released fishers** were never recaptured?
+::: callout-note
+## Predict first, two ways
+
+(a) how many **capture events** have no matching individual?
+(b) how many **released fishers** were never recaptured?
+:::
 
 **▶ Run this:**
 
@@ -311,7 +331,11 @@ nrow(individuals_df)
 
 This is the one chunk the skeleton leaves blank — **this is where we left off in class.** You have the pattern from Part 6; what changes is what you do *after* the join.
 
-> 🔮 **Predict first:** this one uses `inner_join`. Will it have more or fewer rows than `captures_joined` from Part 4, and why?
+::: callout-note
+## Predict first
+
+this one uses `inner_join`. Will it have more or fewer rows than `captures_joined` from Part 4, and why?
+:::
 
 **▶ Type this yourself:**
 
@@ -354,38 +378,25 @@ write_csv(fisher_analysis, "data/fisher_joined.csv")
 
 ------------------------------------------------------------------------
 
-# Homework — summarize it, then join your own table
+# Homework — `19_joins_homework.R`
 
-*Write it at the bottom of the same script. Hand it in with your answers as `#` comments.*
+**This is what you turn in:** `scripts/19_joins_homework.R`
 
-## H1 · Summarize the joined table
+The homework starts from `fisher_analysis`, the table you built in Part 11. You summarize it (mean mass by sex, capture events by release site and sex), count how many times each identified fisher was recaptured using a **filtering** join, and then build a small table of your own with `tibble()` — a home-range size, a collar battery status, a crew name — and join it on by the key.
 
-Using `fisher_analysis`, write **two** summaries of your own:
+::: callout-important
+## How the homework file works
 
-1.  Mean `mass_kg` by `sex`, with the sample size for each.
-2.  Capture-event count by `release_site` and `sex`.
+-   **The questions are at the top**, with answer boxes. Answer in `#` comments.
+-   Below them, the code runs top to bottom in numbered sections. Sections 1, 3 and 11 match today's script — copy them across where it says **`YOUR CODE`**.
+-   Sections H1–H3 are new. **Helper code** shows the shape of the filtering join and of a `tibble()`.
+:::
 
-✏️ **H-Q1:** Mean mass of females and of males, with both sample sizes. Fishers are strongly sexually dimorphic — does your answer match that?
+::: callout-important
+## Before you hand in
 
-✏️ **H-Q2:** Which release-site-and-sex combination has the most capture events? Does that tell you about the **animals**, or about where the **crews** spent their time? Say which, and how you would tell the two apart.
-
-## H2 · Recaptures per fisher
-
-Count how many times each **identified** fisher was caught. Use a filtering join, not a mutating one — you do not need any new columns to do this.
-
-✏️ **H-Q3:** The most-recaptured fisher and its count, and how many fishers were caught exactly once.
-
-## H3 · Join in a table of your own
-
-Build a small table with `tibble()` — four or five rows is plenty — keyed by `fisher_id`, holding something you invent: a home-range size in km², a collar battery status, a field crew name. Then join it onto the fisher data on the key.
-
-✏️ **H-Q4:** Paste your `tibble()` and say which join you chose and why.
-
-✏️ **H-Q5:** Your table covers only some of the fishers. How many rows came back with `NA` from your new column, and is that a problem or exactly what you asked for?
-
-## H4 · The thing that surprised you
-
-✏️ **H-Q6:** Across everything in this activity, **what surprised you most** about joining these two tables? Be specific — name the numbers or the rows that surprised you, and say what you expected instead. "Nothing surprised me" is not an answer; if the joins went smoothly, the surprise might be how many capture events could not be tied to a known animal, or how many released fishers were never seen again.
+**Session \> Restart R**, then run the whole file top to bottom (**Ctrl/Cmd + Shift + Enter**). It must run clean.
+:::
 
 ------------------------------------------------------------------------
 
@@ -399,9 +410,13 @@ At this point you should be able to:
 - [ ] Use `anti_join` to find unmatched rows and `semi_join` to keep matched rows
 - [ ] Say why a filtering join adds no columns and a mutating join does
 
-Run your whole script top to bottom with **Ctrl/Cmd + Shift + Enter**. It must run clean.
+Run your in-class script top to bottom with **Ctrl/Cmd + Shift + Enter**. It should run clean.
 
-> 💡 **Key idea:** `fisher_individuals.csv` and `fisher_captures.csv` were each incomplete on their own — one had no field history, the other had no animal attributes. `fisher_joined.csv` is what you get once a shared key ties them together. Your own project data will almost certainly arrive the same way.
+::: callout-tip
+## Key idea
+
+`fisher_individuals.csv` and `fisher_captures.csv` were each incomplete on their own — one had no field history, the other had no animal attributes. `fisher_joined.csv` is what you get once a shared key ties them together. Your own project data will almost certainly arrive the same way.
+:::
 
 ------------------------------------------------------------------------
 

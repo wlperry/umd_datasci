@@ -10,6 +10,9 @@
 # it there and type it in under the matching comment.
 #
 # The THINK lines are to talk about, not to answer here.
+#
+# You do NOT turn this file in. The homework is
+# 06_summary_stats_homework.R
 # ==========================================================
 
 # ---- Libraries -------------------------------------------
@@ -134,4 +137,7 @@ invisible(NULL)
 #
 # Run this entire script top to bottom with
 # Ctrl/Cmd + Shift + Enter. It must run clean.
+#
+# Then open 06_summary_stats_homework.R - that is the file
+# you turn in.
 # ==========================================================

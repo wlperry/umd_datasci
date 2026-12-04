@@ -1,15 +1,18 @@
 # ==========================================================
-# Activity 12: Real Climate Data in R
+# Activity 12 - Weather Data & Regressions
 # Name:
 # Date:
 #
 # Save this file as scripts/12_weather.R
 #
-# The code is already written. Run it chunk by chunk.
+# HOW THIS FILE WORKS
+# - Each numbered section matches a Part on the activity
+#   page. The code is already written. Run it chunk by chunk.
+# - The THINK lines are to talk about with your neighbour,
+#   not to answer here. Nothing in this file is graded.
 #
-# The THINK lines are to talk about, not to answer here.
-# The HOMEWORK at the bottom - your own city - is what
-# gets graded.
+# You do NOT turn this file in. The homework is
+# 12_weather_homework.R
 # ==========================================================
 
 # Install these two once, from the Console:
@@ -33,17 +36,22 @@ invisible(NULL)
 # clean_names() makes every column lower case, so you never
 # have to think about NOAA's CAPITALS again.
 #
-# Ask for the whole record: 1948 to 2025.
-#
-# NOAA has no files for 1965-1972, so those years simply
-# will not be there. get_GSOD() skips them and carries on.
+# NOAA has no files for 1965-1972. Ask for a missing year
+# and get_GSOD() stops with "The file downloads have
+# failed". So c() glues two year ranges together around
+# the gap: 1948-1964 and 1973-2025. That is 70 years.
 # The hole shows up in your plots, which is honest - real
 # archives have gaps, and the regression does not care.
 #
 # This takes a minute - 70 years of daily records.
-duluth_df <- get_GSOD(years = 1948:2025,
+duluth_df <- get_GSOD(years = c(1948:1964, 1973:2025),
                       station = "727450-14913") %>%
   clean_names()
+
+# NOAA down, or the download keeps failing? Put
+# duluth_gsod_1948_2025.csv.gz (activity page) in your
+# data/ folder and run this line instead - same rows:
+# duluth_df <- read_csv("data/duluth_gsod_1948_2025.csv.gz")
 
 # How big is it, and what is in it?
 dim(duluth_df)
@@ -225,36 +233,43 @@ stations_df <- isd_history %>%
 
 stations_df
 
-# Scan the name column for a city you want, and note two
-# things: its stnid, and its begin_year.
+# Scan the name column for a city you want, and note its
+# stnid.
 
 
 # --- Download your city -----------------------------------
-# stnid goes into get_GSOD(). begin_year tells you what to
-# put at the START of the year range.
+# stnid goes into get_GSOD().
 #
-# Melbourne is filled in as an EXAMPLE. Replace BOTH the
-# years and the stnid with your own.
+# Sydney Airport is filled in as an EXAMPLE. Replace the
+# stnid with your own.
+#
+# Start at 1973 or later, even if begin_year is earlier.
+# NOAA is missing 1965-1972 for almost every station, and
+# if even ONE year you ask for is missing, get_GSOD()
+# stops with "The file downloads have failed".
 #
 # get_GSOD() hands back the SAME columns as Duluth - year,
 # month, temp, already lower case from clean_names(). There
-# is nothing to rename, so every line below is code you
-# have already run, with city_df in place of dlh_df.
+# is nothing to rename, so every line of the homework is
+# code you have already run, with city_df in place of
+# dlh_df.
 #
-# Stations outside the US are gappier than Duluth. If you
-# get far fewer years than you asked for, or an error, go
-# back to stations_df and pick another station in the same
-# country - a capital city or a major airport is safest.
+# Still failing? Your station is missing a year. Go back to
+# stations_df and pick another station in the same country -
+# a capital city or a major airport is safest.
 
-city_df <- get_GSOD(years = 1966:2025,
-                    station = "959360-99999") %>%
+city_df <- get_GSOD(years = 1973:2025,
+                    station = "947670-99999") %>%
   clean_names()
 
 # Did it work?
 dim(city_df)
 
 # TODO: put YOUR station in and run it again before you
-#       leave class.
+#       leave class. You need it for the homework.
+
+# THINK: which city did you pick? Northern or southern
+# hemisphere - will you need to swap the season labels?
 
 
 # --- Another source worth knowing: NASA POWER -------------
@@ -289,207 +304,12 @@ dim(power_df)
 #                a modelled ~50 km grid cell, needs rename()
 #
 # Use GSOD for the homework. The longer record is the point,
-# and it lets you compare against the Duluth data you
-# already have in dlh_year_df.
-
-# ##########################################################
-# HOMEWORK - out of class. Answers as # comments below.
-# ##########################################################
+# and it lets you compare against the Duluth record.
 
 invisible(NULL)
 
 
-# ---- H1: Your city's warming rate ------------------------
-# Parts 4 and 5 again, on city_df from Part 10.
-
-city_year_df <- city_df %>%
-  group_by(year) %>%
-  summarize(temp = mean(temp, na.rm = TRUE))
-
-city_year_df %>%
-  ggplot(aes(x = year, y = temp)) +
-  geom_point() +
-  geom_smooth(method = "lm")
-
-city_model <- lm(temp ~ year, data = city_year_df)
-
-summary(city_model)
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H1. Slope = ____ deg C per year = ____ per DECADE
-#     p = ____   R-squared = ____
-#     Is your city warming?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-invisible(NULL)
-
-
-# ---- H2: Your city's seasons -----------------------------
-# Parts 6 to 9 again. NORTHERN hemisphere labels are below.
-# SOUTHERN hemisphere? Swap them:
-#   month %in% c(12, 1, 2) ~ "summer",
-#   month %in% c(6, 7, 8)  ~ "winter",
-
-city_season_df <- city_df %>%
-  mutate(
-    season = case_when(
-      month %in% c(6, 7, 8) ~ "summer",
-      month %in% c(12, 1, 2) ~ "winter",
-      TRUE ~ "shoulder"
-    )
-  ) %>%
-  filter(season != "shoulder") %>%
-  group_by(year, season) %>%
-  summarize(temp = mean(temp, na.rm = TRUE), .groups = "drop")
-
-city_season_df %>%
-  ggplot(aes(x = year, y = temp, color = season)) +
-  geom_point() +
-  geom_smooth(method = "lm")
-
-city_summer_model <- lm(
-  temp ~ year,
-  data = city_season_df %>%
-    filter(season == "summer")
-)
-
-summary(city_summer_model)
-
-city_winter_model <- lm(
-  temp ~ year,
-  data = city_season_df %>%
-    filter(season == "winter")
-)
-
-summary(city_winter_model)
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H2. Summer = ____ deg C per decade
-#     Winter = ____ deg C per decade
-#     Does winter warm faster in your city too?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-invisible(NULL)
-
-
-# ---- H3: Is your slope DIFFERENT from Duluth's? ----------
-# Two slopes can look different and still not be
-# distinguishable. This tests it.
-#
-# Both records came from the SAME source - GSODR - so you
-# already have what you need: dlh_year_df from Part 4 and
-# city_year_df from H1.
-
-# --- Step 1: match the years ------------------------------
-# The two stations do not start in the same year. Compare
-# them over the span they SHARE, or a difference in PLACE
-# gets mixed up with a difference in YEARS.
-
-start_year <- max(min(dlh_year_df$year), min(city_year_df$year))
-
-start_year
-
-# --- Step 2: label each one, then stack them --------------
-# The station column is the whole trick. Stacking alone
-# would throw away which rows came from where, so you add
-# the label BEFORE you stack.
-
-duluth_labeled_df <- dlh_year_df %>%
-  filter(year >= start_year) %>%
-  mutate(station = "duluth")
-
-city_labeled_df <- city_year_df %>%
-  filter(year >= start_year) %>%
-  mutate(station = "my_city")
-
-# bind_rows() puts one data frame UNDERNEATH the other and
-# matches columns by NAME - which is why both frames having
-# year, temp and station matters.
-
-both_df <- bind_rows(duluth_labeled_df, city_labeled_df)
-
-# Did it work?
-both_df %>% count(station)
-
-# --- Step 3: plot both places -----------------------------
-both_df %>%
-  ggplot(aes(x = year, y = temp, color = station)) +
-  geom_point() +
-  geom_smooth(method = "lm")
-
-# --- Step 4: test the two slopes --------------------------
-# temp ~ year * station fits a SEPARATE SLOPE per station.
-# The year:stationmy_city row tests whether the two slopes
-# differ. Read its t value and Pr(>|t|) - the same two
-# columns you read for a t-test.
-#
-# SANITY CHECK: if that row is exactly 0 with p = 1, you are
-# still comparing Duluth with Duluth - go back to Part 10
-# and put in your own stnid.
-
-slope_model <- lm(temp ~ year * station, data = both_df)
-
-summary(slope_model)
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H3a. start_year = ____
-#      Years used in the comparison = ____
-# ANSWER:
-#
-# H3b. year row            = ____ (Duluth slope)
-#      year:stationmy_city = ____ (the DIFFERENCE)
-#      Your city's slope = year + year:stationmy_city
-#                        = ____
-#      Both in deg C per DECADE = ____ and ____
-# ANSWER:
-#
-# H3c. p-value on the year:stationmy_city row = ____
-#      Below 0.05? If YES the two cities warm at
-#      measurably different rates. If NO you cannot tell
-#      them apart - even if the numbers look different.
-# ANSWER:
-#
-# H3d. Write one sentence reporting the comparison: both
-#      slopes in deg C per decade, the difference, and the
-#      p-value.
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-invisible(NULL)
-
-
-# ---- H4: Explain your numbers ----------------------------
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H4a. Using YOUR R-squared from H1: what fraction of the
-#      year-to-year variation does year alone explain?
-#      What is the rest?
-# ANSWER:
-#
-# H4b. How can a low R-squared sit next to a p-value below
-#      0.001? What is each one telling you?
-# ANSWER:
-#
-# H4c. Duluth in class used 70 years. How many did your
-#      station give you, and how many did the H3
-#      comparison use once you matched the years?
-#      Why does a longer record make a trend easier to
-#      detect?
-# ANSWER:
-#
-# H4d. A significant trend at one place does not prove WHY
-#      it is warming. Name one thing that could inflate a
-#      single location's trend with nothing to do with
-#      global climate - and how you might check for it.
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- Before you hand in -----------------------------------
-# Run the whole script top to bottom (Ctrl/Cmd + Shift + Enter)
-# and make sure there are no errors.
+# ==========================================================
+# End of the in-class part. Now open 12_weather_homework.R -
+# that is the file you turn in.
+# ==========================================================

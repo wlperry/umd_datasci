@@ -5,12 +5,17 @@
 #
 # Save as scripts/15_ice_pivot.R
 #
-# The code is written for you through section 9, and in
-# section 11. Section 10 is yours to type - the code is on
-# the activity page.
+# HOW THIS FILE WORKS
+# - Each numbered section matches a Part on the activity
+#   page.
+# - The code is written for you through section 9, and in
+#   section 11. Section 10 is yours to type - the code is
+#   on the activity page.
+# - The THINK lines are to talk about with your neighbour,
+#   not to answer here. Nothing in this file is graded.
 #
-# The THINK lines are to talk about, not to answer here.
-# The HOMEWORK at the bottom is what gets graded.
+# You do NOT turn this file in. The homework is
+# 15_ice_pivot_homework.R
 # ==========================================================
 
 # ---- Libraries -------------------------------------------
@@ -320,85 +325,6 @@ invisible(NULL)
 
 
 # ==========================================================
-# HOMEWORK - a different Great Lake
-#
-# Graded. Copy your own chunks from above and change the
-# file name in the URL. Type answers after ANSWER:, every
-# line starting with #
-#
-#     mic.txt Michigan   hur.txt Huron
-#     eri.txt Erie       ont.txt Ontario
-#
-# https://www.glerl.noaa.gov/data/ice/glicd/daily/<lake>.txt
-# ==========================================================
-
-# ---- H1 Read and pivot your lake -------------------------
-# Read it, pivot long, fix the Nov/Dec dates, drop the NAs.
-
-# YOUR CODE:
-
-invisible(NULL)
-
-# H-Q1. My lake, and rows x columns before and after the
-#       pivot.
-# ANSWER:
-
-
-# ---- H2 Peak ice per winter ------------------------------
-# slice_max() one row per year.
-
-# YOUR CODE:
-
-invisible(NULL)
-
-# H-Q2. Number of winters, plus the lowest-peak and
-#       highest-peak years and values.
-# ANSWER:
-
-
-# ---- H3 Model the trend ----------------------------------
-# lm(ice_cover ~ year), summary(), and a plot with a
-# geom_smooth(method = "lm") line.
-
-# YOUR CODE:
-
-invisible(NULL)
-
-# H-Q3. Slope (% per year), p-value, R-squared. Significant
-#       at alpha = 0.05?
-# ANSWER:
-
-# H-Q4. Superior's slope is about -0.7 %/year. Is your lake
-#       faster or slower, and by how much?
-# ANSWER:
-
-
-# ---- H4 Month by month -----------------------------------
-# pivot_wider() to the year-by-month table, flip it back to
-# long, and get every month's slope as in section 10.
-
-# YOUR CODE:
-
-invisible(NULL)
-
-# H-Q5. Which month is your lake losing ice fastest in? Same
-#       month as Superior?
-# ANSWER:
-
-
-# ---- H5 Explain it ---------------------------------------
-# H-Q6. In plain language, how fast is your lake losing (or
-#       gaining) maximum ice, and how much across the whole
-#       record?
-# ANSWER:
-
-# H-Q7. Shallower lakes hold less heat. How could depth make
-#       one lake's ice respond faster than another's - and
-#       did your slope come out that way?
-# ANSWER:
-
-
-# ==========================================================
-# Run the whole script top to bottom with
-# Ctrl/Cmd + Shift + Enter. It must run clean.
+# End of the in-class part. Now open
+# 15_ice_pivot_homework.R - that is the file you turn in.
 # ==========================================================

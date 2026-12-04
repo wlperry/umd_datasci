@@ -6,17 +6,24 @@
 # Save as scripts/30_pca_possum.R
 #
 # HOW THIS FILE WORKS
+# - Each section matches a Part on the activity page.
 # - Sections marked [ALREADY WRITTEN] are done for you:
-#   just run them and answer the question on the activity page.
+#   just run them and read the output.
 # - Every other section shows an EXAMPLE in the comments,
 #   using made-up names like my_data. Read it, then type the
 #   real code UNDER "Your turn", using today's data.
+# - THINK lines are for talking over with your neighbour.
+#   Nothing to write down; nothing graded.
 #
-# Today is the same PCA recipe as Activity 18, plus one new test:
+# Today is the PCA recipe from Activities 27-28, plus one
+# new test:
 #   keep the numbers  ->  prcomp(scale. = TRUE)  ->
 #   glue scores back on  ->  plot by group  ->  adonis2()
 #
 # Install once, before class: install.packages("vegan")
+#
+# You do NOT turn this file in. The homework is
+# 30_pca_possum_homework.R
 # ==========================================================
 
 
@@ -65,6 +72,9 @@ invisible(NULL)
 
 
 
+# THINK: two families of correlation - how many big PCA
+# axes would you predict?
+
 invisible(NULL)
 
 
@@ -107,6 +117,9 @@ invisible(NULL)
 
 
 
+# THINK: PC1 is the biggest axis. Why is it NOT the one
+# that splits the species?
+
 invisible(NULL)
 
 
@@ -145,6 +158,9 @@ hover_plot <- ggplot(possum_scores_df,
 
 
 
+# THINK: size changes from site to site, but shape stays
+# with the species. Why might that be?
+
 invisible(NULL)
 
 
@@ -178,6 +194,10 @@ invisible(NULL)
 
 
 
+
+# THINK: PC2 split the species perfectly, yet species
+# explains only 20% (R2). Where did the other 80% go?
+# (Hint: what is PC1?)
 
 invisible(NULL)
 

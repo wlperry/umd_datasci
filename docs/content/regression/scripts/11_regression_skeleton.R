@@ -5,12 +5,11 @@
 #
 # Save this file as scripts/11_regression.R
 #
-# ALL the code is written for you. Run it chunk by chunk and
-# watch what comes out.
+# IN CLASS: ALL the code is written for you. Run it chunk by
+# chunk and watch what comes out. The THINK lines are to
+# talk about with your neighbour, not to write down.
 #
-# The THINK lines are to talk about, not to answer here.
-# The HOMEWORK at the bottom - sugar maple - is what gets
-# graded.
+# You do NOT turn this file in. The homework is 11_regression_homework.R
 # ==========================================================
 
 # Load libraries -------------------------------------------
@@ -218,95 +217,8 @@ mass_paired_model
 # t-tests - mean difference, t, df, p, and what it
 # means for the method?
 
-# ##########################################################
-# HOMEWORK - sugar maple
-#
-# Now do the same thing on your own, with leaves I collected
-# from sugar maple trees:
-#
-#   data/2026_09_02_sugar_maple_leaf_area.xlsx
-#
-# Write your own script - nothing is filled in below. Use
-# the activity above as your model; the steps are the same
-# and most lines change only by a name.
-#
-# ONE difference: these leaves were measured on a scanner,
-# so the area is already in the file as total_area_cm2.
-# There is no tracing paper to convert. Your regression is
-# therefore leaf MASS against leaf AREA, which gives you the
-# mass of one square centimetre of LEAF.
-#
-# The columns you need: tree, side, total_area_cm2, mass_g
-#
-# Answer the SAME four questions, as comments, in your
-# script.
-# ##########################################################
 
-invisible(NULL)
-
-
-# ---- H1: Read the data -----------------------------------
-# TODO: library() calls, then read_excel() + clean_names()
-#       Look at it. How many trees? How many leaves per
-#       tree per side?
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q1. What is the QUESTION of this study?
-# ANSWER:
-#
-# H-Q2. What are the HYPOTHESES, for area and for mass?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- H2: The regression ----------------------------------
-# TODO: plot mass_g against total_area_cm2 - area on x,
-#       mass on y, for the same reason as in class.
-# TODO: fit it with lm(), then summary().
-# TODO: write down the intercept and the slope, out of
-#       scientific notation. What is the mass of 1 cm2 of
-#       leaf? And of 1 m2?
-#
-# NOTE: the maple areas were scanned, so you do NOT need to
-#       convert anything. You already have the area.
-
-# ---- H3: Check the assumptions ---------------------------
-# TODO: par(mfrow = c(2, 2)), plot() the model, then set
-#       par(mfrow = c(1, 1)) again.
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q3. Are the assumptions of the regression met? Say
-#       what you see in each of the four plots. Is it
-#       better or worse behaved than the paper?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- H4: One value per tree per side ---------------------
-# Two leaves from the same side of the same tree are not
-# independent - same pseudoreplication problem as in class.
-#
-# TODO: group_by() the tree and the side, then summarize()
-#       the mean area and the mean mass.
-#       How many rows should you end up with?
-
-# ---- H5: Paired t-tests ----------------------------------
-# Each tree has a sunny side AND a shady side, so the tree
-# is the pair.
-#
-# TODO: pivot_wider() to one row per tree.
-# TODO: paired t-test on area, and on mass.
-
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-# H-Q4. What do you CONCLUDE from the two paired t-tests?
-#       Mean difference, t, df and p for each, then what it
-#       means in plain words. Which side has the bigger
-#       leaves, and is the result clearer or murkier than
-#       the class data? Why might that be?
-# ANSWER:
-#
-# # # # # # # # # # # # # # # # # # # # # # # # # # # # #
-
-# ---- Before you hand in -----------------------------------
-# Run the whole script top to bottom (Ctrl/Cmd + Shift + Enter)
-# and make sure there are no errors.
+# ---- Done -------------------------------------------------
+# Save this script. Now open 11_regression_homework.R - the
+# same recipe on sugar maple leaves. That is the file you
+# turn in.

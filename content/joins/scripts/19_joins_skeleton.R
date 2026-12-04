@@ -5,11 +5,17 @@
 #
 # Save as scripts/19_joins.R
 #
-# The code is written for you through section 10. Section
-# 11 is yours to type - the code is on the activity page.
+# HOW THIS FILE WORKS
+# - Each numbered section matches a Part on the activity
+#   page.
+# - The code is written for you through section 10.
+#   Section 11 is yours to type - the code is on the
+#   activity page.
+# - The THINK lines are to talk about with your neighbour,
+#   not to answer here. Nothing in this file is graded.
 #
-# The THINK lines are to talk about, not to answer here.
-# The HOMEWORK at the bottom is what gets graded.
+# You do NOT turn this file in. The homework is
+# 19_joins_homework.R
 # ==========================================================
 
 # ---- Libraries -------------------------------------------
@@ -181,78 +187,7 @@ invisible(NULL)
 
 
 # ==========================================================
-# HOMEWORK - this is the graded part
-# ==========================================================
-
-# ---- H1 Summarize the joined table -----------------------
-# Using fisher_analysis, write TWO summaries:
-#   1. mean mass_kg by sex, with the sample size for each
-#   2. capture-event count by release_site and sex
-
-# YOUR CODE:
-
-
-invisible(NULL)
-
-# H-Q1. Mean mass of females and of males, with both
-#       sample sizes. Fishers are strongly sexually
-#       dimorphic - does your answer match that?
-# ANSWER:
-#
-# H-Q2. Which release-site-and-sex combination has the
-#       most capture events? Does that tell you about the
-#       ANIMALS or about where the CREWS spent their time?
-# ANSWER:
-#
-
-
-# ---- H2 Recaptures per fisher ----------------------------
-# Count how many times each IDENTIFIED fisher was caught.
-# Use a filtering join, not a mutating one.
-
-# YOUR CODE:
-
-
-invisible(NULL)
-
-# H-Q3. The most-recaptured fisher and its count, and how
-#       many fishers were caught exactly once.
-# ANSWER:
-#
-
-
-# ---- H3 Join in a table of your own ----------------------
-# Build a small tibble() - four or five rows - keyed by
-# fisher_id, holding something you invent (home-range size
-# in km^2, collar battery status, field crew name). Then
-# join it onto the fisher data on the key.
-
-# YOUR CODE:
-
-
-invisible(NULL)
-
-# H-Q4. Paste your tibble() and say which join you chose
-#       and why.
-# ANSWER:
-#
-# H-Q5. Your table covers only some of the fishers. How
-#       many rows came back NA, and is that a problem or
-#       exactly what you asked for?
-# ANSWER:
-#
-
-
-# ---- H4 The thing that surprised you ---------------------
-# H-Q6. What surprised you MOST about joining these two
-#       tables? Name the numbers or rows that surprised
-#       you and say what you expected instead.
-#       "Nothing surprised me" is not an answer.
-# ANSWER:
-#
-
-
-# ==========================================================
-# End of Activity 19. Run the whole script top to bottom
-# (Ctrl/Cmd + Shift + Enter). It must run clean.
+# End of the in-class part. Run it top to bottom once more
+# (Ctrl/Cmd + Shift + Enter). Then open 19_joins_homework.R -
+# that is the file you turn in.
 # ==========================================================

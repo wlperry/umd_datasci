@@ -11,8 +11,8 @@
 #
 # The THINK lines are to talk about, not to answer here.
 #
-# YOU DO NOT TURN THIS FILE IN.
-# The homework is a separate file: 20_mapping_homework.R
+# You do NOT turn this file in. The homework is
+# 20_mapping_homework.R
 # ==========================================================
 
 # Install these ONCE, from the Console, BEFORE class:

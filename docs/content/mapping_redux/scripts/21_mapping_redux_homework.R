@@ -30,46 +30,46 @@
 # ANSWERS - every graded question, in one place
 # ==========================================================
 
-# H-Q1. (section H1) What species did you pick, common AND
+# QB1. (section H1) What species did you pick, common AND
 #       scientific name, and why that one?
 # ANSWER:
 #
 #
-# H-Q2. (section H1 - answer BEFORE you look at any map)
+# QB2. (section H1 - answer BEFORE you look at any map)
 #       Do you expect its range to have MOVED over the last
 #       thirty years? Which direction, and why?
 # ANSWER:
 #
 #
-# H-Q3. (section H2) How many records do you have in each
+# QB3. (section H2) How many records do you have in each
 #       period? Are the periods anywhere near equal?
 # ANSWER:
 #
 #
-# H-Q4. (section H3) Describe your faceted map in one
+# QB4. (section H3) Describe your faceted map in one
 #       sentence per panel.
 # ANSWER:
 #
 #
-# H-Q5. (section H4) What is the hull area in each period?
+# QB5. (section H4) What is the hull area in each period?
 #       Does the hull cover ground your species almost
 #       certainly does not occupy? Where?
 # ANSWER:
 #
 #
-# H-Q6. (section H5) How many hexes are occupied in each
+# QB6. (section H5) How many hexes are occupied in each
 #       period?
 # ANSWER:
 #
 #
-# H-Q7. (section H5) Hull area and occupied hexes are two
+# QB7. (section H5) Hull area and occupied hexes are two
 #       answers to the same question. Where do they
 #       disagree for your species, and which do you
 #       believe? Say why in one or two sentences.
 # ANSWER:
 #
 #
-# H-Q8. (section H6) Pick ONE number that you would quote
+# QB8. (section H6) Pick ONE number that you would quote
 #       in a talk as evidence your species did or did not
 #       move - percent of records past some latitude or
 #       longitude, occupied hexes, anything you can defend.
@@ -77,7 +77,7 @@
 # ANSWER:
 #
 #
-# H-Q9. (THE HARD ONE - answer after everything else)
+# QB9. (THE HARD ONE - answer after everything else)
 #       Is your species moving, or are there just more
 #       people with phones? Give the strongest argument
 #       for each side, then say which one you land on.
@@ -86,7 +86,7 @@
 # ANSWER:
 #
 #
-# H-Q10. (section H7 - bonus, only if you did it) What did
+# QB10. (section H7 - bonus, only if you did it) What did
 #        the interactive map let you see that the faceted
 #        one did not?
 # ANSWER:
@@ -106,7 +106,7 @@ invisible(NULL)
 
 # ==========================================================
 # H1 - Pick a species and get the records
-#      Unlocks H-Q1, H-Q2
+#      Unlocks QB1, QB2
 # ==========================================================
 #
 # TWO WAYS TO DO THIS. Pick ONE.
@@ -125,7 +125,7 @@ invisible(NULL)
 # ---- WAY A: read a cached file ---------------------------
 # species_df <- read_csv("data/opossum_gbif.csv")
 
- species_df <- 
+species_df <- NULL   # YOUR CODE - replace NULL
 
 
 # ---- WAY B: download your own ----------------------------
@@ -154,7 +154,7 @@ invisible(NULL)
 
 # ==========================================================
 # H2 - Cut the years into periods
-#      Unlocks H-Q3
+#      Unlocks QB3
 # ==========================================================
 # In class:
 # dove_df <- dove_df %>%
@@ -178,7 +178,7 @@ invisible(NULL)
 
 # ==========================================================
 # H3 - Make it spatial and facet it
-#      Unlocks H-Q4
+#      Unlocks QB4
 # ==========================================================
 # In class:
 # slf_sf <- slf_df %>%
@@ -189,9 +189,9 @@ invisible(NULL)
 # ) %>%
 #   st_set_crs(4326)
 
- species_sf <- 
+species_sf <- NULL   # YOUR CODE - replace NULL
 
- states_sf <- 
+states_sf <- NULL   # YOUR CODE - replace NULL
 
 
 # In class:
@@ -213,7 +213,7 @@ invisible(NULL)
 
 # ==========================================================
 # H4 - A convex hull, and its area
-#      Unlocks H-Q5
+#      Unlocks QB5
 # ==========================================================
 # In class:
 # slf_hulls <- slf_sf %>%
@@ -225,7 +225,7 @@ invisible(NULL)
 #   mutate(area_km2 = as.numeric(st_area(geometry)) / 1e6) %>%
 #   st_drop_geometry()
 
- species_hulls <- 
+species_hulls <- NULL   # YOUR CODE - replace NULL
 
 
 # Draw the hulls with the points on top, faceted by period.
@@ -237,7 +237,7 @@ invisible(NULL)
 
 # ==========================================================
 # H5 - A hex grid, and occupied cells
-#      Unlocks H-Q6, H-Q7
+#      Unlocks QB6, QB7
 # ==========================================================
 # In class:
 # east_box <- st_bbox(c(xmin = -92, xmax = -69, ymin = 33, ymax = 45),
@@ -252,9 +252,9 @@ invisible(NULL)
 # and pick a cellsize that suits the area: 0.5 degrees for
 # a few states, 1.5 for the whole country.
 
- my_box <- 
+my_box <- NULL   # YOUR CODE - replace NULL
 
- my_hex <- 
+my_hex <- NULL   # YOUR CODE - replace NULL
 
 
 # In class:
@@ -269,12 +269,12 @@ invisible(NULL)
 #   st_drop_geometry() %>%
 #   count(year, name = "occupied_hexes")
 
- species_hex_counts <- 
+species_hex_counts <- NULL   # YOUR CODE - replace NULL
 
- species_hex_map <- 
+species_hex_map <- NULL   # YOUR CODE - replace NULL
 
 
-# The occupied-hex table - this is H-Q6:
+# The occupied-hex table - this is QB6:
 
  
 
@@ -296,7 +296,7 @@ invisible(NULL)
  
 
 
-# OPTIONAL, and it feeds H-Q9: draw the SAME cells shaded
+# OPTIONAL, and it feeds QB9: draw the SAME cells shaded
 # by how many records each one holds. Use the binned scale -
 # a smooth one washes nearly every cell out to the palest
 # shade.
@@ -321,7 +321,7 @@ invisible(NULL)
 
 # ==========================================================
 # H6 - One number you would defend
-#      Unlocks H-Q8
+#      Unlocks QB8
 # ==========================================================
 # In class, for the dove:
 # dove_df %>%
@@ -341,7 +341,7 @@ invisible(NULL)
 
 # ==========================================================
 # H7 - BONUS: make it interactive
-#      Unlocks H-Q10. Skip it if you are out of time.
+#      Unlocks QB10. Skip it if you are out of time.
 # ==========================================================
 # In class:
 # states_df <- map_data("state")
@@ -369,10 +369,10 @@ invisible(NULL)
 # ==========================================================
 # Before you hand this in:
 #
-#   [ ] Every H-Q above has an answer written under it
+#   [ ] Every QB above has an answer written under it
 #   [ ] The file runs top to bottom with no errors
 #   [ ] Your faceted map draws, with limits that fit
 #   [ ] Your hull map draws
 #   [ ] Your hex map draws
-#   [ ] H-Q9 is answered honestly, not optimistically
+#   [ ] QB9 is answered honestly, not optimistically
 # ==========================================================
